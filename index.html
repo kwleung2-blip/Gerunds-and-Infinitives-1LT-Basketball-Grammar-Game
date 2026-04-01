@@ -11,7 +11,7 @@
             overflow: hidden;
             background-color: #f0fdfa;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none; /* 防止滑動時螢幕跟著捲動 */
+            touch-action: none;
         }
         
         #game-container {
@@ -25,13 +25,11 @@
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
         }
 
-        /* 首頁選單樣式 */
-        #start-screen {
+        #start-screen, #result-screen {
             background: linear-gradient(135deg, #e0f2fe 0%, #d1fae5 100%);
             backdrop-filter: blur(5px);
         }
 
-        /* 全域 BGM 開關 */
         #bgm-btn {
             position: absolute;
             top: 15px;
@@ -39,7 +37,6 @@
             z-index: 100;
         }
 
-        /* 放大籃網容器 */
         .hoop-container {
             position: absolute;
             top: 12%;
@@ -47,11 +44,9 @@
             text-align: center;
             z-index: 10;
         }
-
         .hoop-left { left: 4%; }
         .hoop-right { right: 4%; }
 
-        /* 放大籃板與字體 */
         .backboard {
             width: 100%;
             height: 110px; 
@@ -72,23 +67,11 @@
             line-height: 1.2;
         }
 
-        /* 放大籃網 */
         .net {
             width: 60%;
             height: 70px;
-            background: repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 5px,
-                #cbd5e1 5px,
-                #cbd5e1 7px
-            ), repeating-linear-gradient(
-                -45deg,
-                transparent,
-                transparent 5px,
-                #cbd5e1 5px,
-                #cbd5e1 7px
-            );
+            background: repeating-linear-gradient(45deg, transparent, transparent 5px, #cbd5e1 5px, #cbd5e1 7px), 
+                        repeating-linear-gradient(-45deg, transparent, transparent 5px, #cbd5e1 5px, #cbd5e1 7px);
             margin: 0 auto;
             border-bottom-left-radius: 20px;
             border-bottom-right-radius: 20px;
@@ -98,7 +81,6 @@
             z-index: 11;
         }
 
-        /* 句子顯示框 */
         #sentence-box {
             position: absolute;
             bottom: 22%;
@@ -141,7 +123,6 @@
                               linear-gradient(to right, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%),
                               linear-gradient(to bottom, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%);
         }
-
         #ball:active { cursor: grabbing; }
 
         .animating { transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
@@ -149,15 +130,12 @@
         .correct-flash { animation: flashGreen 0.5s ease-out; }
         .wrong-flash { animation: flashRed 0.5s ease-out; }
 
-        /* 震動動畫 */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
             20%, 40%, 60%, 80% { transform: translateX(8px); }
         }
-        .shake-screen {
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-        }
+        .shake-screen { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
 
         @keyframes flashGreen {
             0% { background-color: #22c55e; color: white;}
@@ -201,9 +179,9 @@
             transform: translateX(-50%);
             background: #1e40af;
             color: white;
-            padding: 8px 20px;
+            padding: 8px 16px;
             border-radius: 20px;
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: bold;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             z-index: 5;
@@ -226,6 +204,12 @@
             0%, 100% { opacity: 0.5; }
             50% { opacity: 1; }
         }
+        
+        /* 自定義捲軸 */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px;}
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px;}
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body>
@@ -237,14 +221,14 @@
         🔈 節奏: 關
     </button>
 
-    <!-- 首頁選單 (Start Menu) -->
+    <!-- 首頁選單 -->
     <div id="start-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center">
         <div class="bg-white p-8 rounded-2xl shadow-2xl text-center w-11/12 max-w-sm border-4 border-blue-200">
             <div class="text-5xl mb-4">🏀</div>
             <h1 class="text-3xl font-extrabold text-blue-800 mb-2 drop-shadow-sm">語法投籃賽</h1>
             <p class="text-lg text-gray-600 font-semibold mb-6">Gerunds vs To-infinitives</p>
             
-            <p class="text-gray-500 mb-4 text-sm font-semibold">請選擇關卡難度：</p>
+            <p class="text-gray-500 mb-4 text-sm font-semibold">目標：連續投進 10 球！</p>
             
             <button onclick="startGame('simple')" class="w-full py-4 mb-4 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-green-700">
                 🟢 簡單關卡
@@ -255,42 +239,53 @@
         </div>
     </div>
 
-    <!-- 遊戲主畫面 (Game UI) - 初始隱藏 -->
+    <!-- 結算畫面 (Result Screen) -->
+    <div id="result-screen" class="absolute inset-0 z-50 flex-col items-center justify-center" style="display: none;">
+        <div class="bg-white p-6 rounded-2xl shadow-2xl text-center w-11/12 max-w-md border-4 border-yellow-400 max-h-[90vh] flex flex-col">
+            <div class="text-5xl mb-2 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-extrabold text-yellow-600 mb-2">比賽結束！</h2>
+            <p class="text-lg font-bold text-gray-700 mb-4 bg-gray-100 py-2 rounded-lg">最終積分: <span id="final-score" class="text-blue-600 text-2xl">0</span></p>
+            
+            <div class="text-left bg-blue-50 p-4 rounded-xl mb-4 flex-1 overflow-y-auto custom-scrollbar">
+                <h3 class="font-bold text-lg text-blue-800 mb-2 border-b-2 border-blue-200 pb-1">📚 這次遊戲你學到了：</h3>
+                <ul id="learned-list" class="list-disc list-inside text-gray-700 text-sm space-y-2">
+                    <!-- JS 將會填充這裡 -->
+                </ul>
+            </div>
+
+            <button onclick="showMenu()" class="w-full py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-blue-700 mt-auto">
+                🏠 回到主頁
+            </button>
+        </div>
+    </div>
+
+    <!-- 遊戲主畫面 (Game UI) -->
     <div id="game-ui" style="display: none; width: 100%; height: 100%;">
         
-        <!-- 加入連擊顯示 -->
         <div id="score-board" class="flex items-center gap-2">
-            分數: <span id="score">0</span>
+            進度: <span id="progress" class="text-yellow-300">0</span>/10 | 分數: <span id="score">0</span>
             <span id="combo-display" class="hidden text-yellow-300 text-sm ml-2 animate-pulse">🔥 Combo!</span>
         </div>
         
-        <!-- 返回主選單按鈕 -->
         <button onclick="showMenu()" class="absolute top-4 right-4 z-50 text-2xl bg-white/80 rounded-full p-2 shadow backdrop-blur-sm border border-gray-200" title="回首頁">🏠</button>
 
-        <!-- 左邊籃框：永遠是 Gerund -->
         <div class="hoop-container hoop-left" id="hoop-left">
             <div class="backboard" id="board-left">選項1</div>
             <div class="net"></div>
         </div>
 
-        <!-- 右邊籃框：永遠是 To-infinitive -->
         <div class="hoop-container hoop-right" id="hoop-right">
             <div class="backboard" id="board-right">選項2</div>
             <div class="net"></div>
         </div>
 
-        <!-- 提示訊息 -->
         <div id="feedback-msg">正確！</div>
-
-        <!-- 操作提示 -->
         <div class="instruction" id="instruction-text">⬆️ 將籃球明確地滑向左或右 ⬆️</div>
 
-        <!-- 句子情境框 -->
         <div id="sentence-box">
             <p id="sentence-text"></p>
         </div>
 
-        <!-- 籃球 -->
         <div id="ball"></div>
     </div>
 </div>
@@ -300,14 +295,14 @@
     let audioCtx;
     let audioUnlocked = false;
 
-    // BGM (背景節奏) 相關變數
+    // BGM
     let isBgmPlaying = false;
     let bgmHasBeenToggled = false;
     let nextNoteTime = 0;
     let bgmStep = 0;
     let bgmTimerID;
-    const lookahead = 25.0; // ms
-    const scheduleAheadTime = 0.1; // s
+    const lookahead = 25.0; 
+    const scheduleAheadTime = 0.1; 
 
     function initAudio() {
         if (!audioCtx) {
@@ -318,20 +313,17 @@
         }
     }
 
-    // --- 8-bit 背景音樂合成器 (Step Sequencer) ---
+    // 8-bit 背景音樂合成器
     function nextNote() {
-        const secondsPerBeat = 60.0 / 120; // 節拍速度：120 BPM
-        nextNoteTime += 0.25 * secondsPerBeat; // 16分音符的長度
+        const secondsPerBeat = 60.0 / 120; 
+        nextNoteTime += 0.25 * secondsPerBeat; 
         bgmStep++;
-        if (bgmStep === 16) bgmStep = 0; // 16步一循環
+        if (bgmStep === 16) bgmStep = 0; 
     }
 
     function scheduleNote(stepNumber, time) {
-        // 1. 低音旋律線 (方波 Bassline)
-        const notes = [
-            130.81, 0, 130.81, 0,  155.56, 0, 174.61, 0, // C3, C3, D#3, F3
-            130.81, 0, 130.81, 0,  196.00, 0, 174.61, 0  // C3, C3, G3, F3
-        ];
+        // Bassline
+        const notes = [130.81, 0, 130.81, 0,  155.56, 0, 174.61, 0, 130.81, 0, 130.81, 0,  196.00, 0, 174.61, 0];
         const freq = notes[stepNumber];
 
         if (freq > 0) {
@@ -339,7 +331,7 @@
             const gain = audioCtx.createGain();
             osc.type = 'square';
             osc.frequency.setValueAtTime(freq, time);
-            gain.gain.setValueAtTime(0.04, time); // 音量放低，避免蓋過音效與語音
+            gain.gain.setValueAtTime(0.04, time); 
             gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -347,9 +339,8 @@
             osc.stop(time + 0.1);
         }
 
-        // 2. 爵士鼓節奏 (Kick, Snare, Hi-hat)
+        // Drums
         if (stepNumber === 0 || stepNumber === 8) {
-            // 大鼓 Kick (正弦波迅速降頻)
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
@@ -362,7 +353,6 @@
             osc.start(time);
             osc.stop(time + 0.1);
         } else if (stepNumber === 4 || stepNumber === 12) {
-            // 小鼓 Snare (白噪音 + 高通濾波)
             const bufferSize = audioCtx.sampleRate * 0.1;
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -380,7 +370,6 @@
             gain.connect(audioCtx.destination);
             noise.start(time);
         } else if (stepNumber % 2 !== 0) {
-            // 雙鈸 Hi-hat (極短的白噪音)
             const bufferSize = audioCtx.sampleRate * 0.05;
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -411,7 +400,7 @@
     function toggleBGM() {
         initAudio();
         const btn = document.getElementById('bgm-btn');
-        bgmHasBeenToggled = true; // 記錄玩家已手動操作過開關
+        bgmHasBeenToggled = true; 
 
         if (isBgmPlaying) {
             clearTimeout(bgmTimerID);
@@ -419,7 +408,7 @@
             btn.innerHTML = '🔈 節奏: 關';
             btn.classList.replace('bg-indigo-500', 'bg-gray-400');
         } else {
-            nextNoteTime = audioCtx.currentTime + 0.05; // 稍微延遲一點點開始，避免爆音
+            nextNoteTime = audioCtx.currentTime + 0.05; 
             scheduler();
             isBgmPlaying = true;
             btn.innerHTML = '🔊 節奏: 開';
@@ -427,7 +416,7 @@
         }
     }
 
-    // --- 音效函數 (SFX) ---
+    // 音效 (SFX)
     function playSound(type) {
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
@@ -435,15 +424,26 @@
         if (type === 'click') {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sine';
             osc.frequency.setValueAtTime(600, now);
             osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
             gain.gain.setValueAtTime(0.3, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'victory') {
+            // 勝利音效 (琶音)
+            const notes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.15);
+                gain.gain.setValueAtTime(0, now + i * 0.15);
+                gain.gain.linearRampToValueAtTime(0.3, now + i * 0.15 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.4);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.4);
+            });
         } else if (type === 'combo') {
             const frequencies = [523.25, 659.25, 783.99, 1046.50];
             frequencies.forEach((freq, index) => {
@@ -454,10 +454,8 @@
                 gain.gain.setValueAtTime(0, now + index * 0.1);
                 gain.gain.linearRampToValueAtTime(0.2, now + index * 0.1 + 0.05);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.2);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now + index * 0.1);
-                osc.stop(now + index * 0.1 + 0.2);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.1); osc.stop(now + index * 0.1 + 0.2);
             });
         } else if (type === 'aww') {
             const osc = audioCtx.createOscillator();
@@ -467,40 +465,30 @@
             osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
             gain.gain.setValueAtTime(0.4, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.5);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.5);
         } else if (type === 'shoot') {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sine';
             osc.frequency.setValueAtTime(400, now);
             osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
             gain.gain.setValueAtTime(0.5, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.3);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.3);
         } else if (type === 'swish') {
             const bufferSize = audioCtx.sampleRate * 0.3;
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = Math.random() * 2 - 1;
-            }
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
             const noise = audioCtx.createBufferSource();
             noise.buffer = buffer;
             const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.value = 1200;
+            filter.type = 'bandpass'; filter.frequency.value = 1200;
             const gain = audioCtx.createGain();
             gain.gain.setValueAtTime(1, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
+            noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
             noise.start(now);
         } else if (type === 'bounce') {
             const osc = audioCtx.createOscillator();
@@ -510,48 +498,34 @@
             osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
             gain.gain.setValueAtTime(0.8, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.2);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.2);
         } else if (type === 'weak') {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sine';
             osc.frequency.setValueAtTime(300, now);
             osc.frequency.exponentialRampToValueAtTime(50, now + 0.4);
             gain.gain.setValueAtTime(0.5, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.4);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.4);
         } else if (type === 'clap') {
             for (let i = 0; i < 30; i++) {
                 const delay = Math.random() * 0.8; 
                 const clapTime = now + delay;
-                
                 const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
                 const data = buffer.getChannelData(0);
-                for (let j = 0; j < bufferSize; j++) {
-                    data[j] = Math.random() * 2 - 1;
-                }
+                for (let j = 0; j < bufferSize; j++) data[j] = Math.random() * 2 - 1;
                 const noise = audioCtx.createBufferSource();
                 noise.buffer = buffer;
-                
                 const filter = audioCtx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.value = 1000 + Math.random() * 500; 
-                
+                filter.type = 'bandpass'; filter.frequency.value = 1000 + Math.random() * 500; 
                 const gain = audioCtx.createGain();
                 gain.gain.setValueAtTime(0, clapTime);
                 gain.gain.linearRampToValueAtTime(0.4, clapTime + 0.01);
                 gain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.05);
-                
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(audioCtx.destination);
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
                 noise.start(clapTime);
             }
         }
@@ -584,21 +558,30 @@
     let activeQuestions = []; 
     let currentQuestion = {};
     let currentCorrectSide = ''; 
+    
+    // 遊戲狀態追蹤
     let score = 0;
     let comboCount = 0; 
+    let correctCount = 0;
+    const TARGET_CORRECT = 10;
+    let learnedRules = new Map(); // 記錄學習到的規則與對應字詞
+
     let isAnimating = false;
 
     const ball = document.getElementById('ball');
     const scoreDisplay = document.getElementById('score');
+    const progressDisplay = document.getElementById('progress');
     const comboDisplay = document.getElementById('combo-display'); 
     const feedbackMsg = document.getElementById('feedback-msg');
     const boardLeft = document.getElementById('board-left');
     const boardRight = document.getElementById('board-right');
     const sentenceText = document.getElementById('sentence-text');
     const instructionText = document.getElementById('instruction-text');
+    
     const gameContainer = document.getElementById('game-container');
     const startScreen = document.getElementById('start-screen');
     const gameUI = document.getElementById('game-ui');
+    const resultScreen = document.getElementById('result-screen');
 
     const ballInitialBottom = "5%";
     const ballInitialLeft = "50%";
@@ -608,19 +591,26 @@
         initAudio(); 
         playSound('click'); 
         
-        // 如果玩家未手動關閉過，開始遊戲時自動播放背景音樂
         if (!isBgmPlaying && !bgmHasBeenToggled) {
             toggleBGM();
         }
 
         startScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
         gameUI.style.display = 'block';
         
         activeQuestions = level === 'simple' ? [...simpleQuestions] : [...hardQuestions];
         
+        // 重置狀態
         score = 0;
+        correctCount = 0;
+        comboCount = 0;
+        learnedRules.clear();
+        
         scoreDisplay.innerText = score;
+        progressDisplay.innerText = correctCount;
         instructionText.style.display = 'block';
+        comboDisplay.classList.add('hidden');
         
         if (!audioUnlocked && 'speechSynthesis' in window) {
             const silentUtterance = new SpeechSynthesisUtterance('');
@@ -629,8 +619,6 @@
             audioUnlocked = true;
         }
         
-        comboCount = 0;
-        comboDisplay.classList.add('hidden');
         loadNewQuestion();
     }
 
@@ -641,13 +629,40 @@
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel(); 
         }
+        
         startScreen.style.display = 'flex';
         gameUI.style.display = 'none';
+        resultScreen.style.display = 'none';
         isAnimating = false;
+        
         ball.className = '';
         ball.style.transform = `translateX(-50%) scale(1)`;
         ball.style.bottom = ballInitialBottom;
         ball.style.left = ballInitialLeft;
+    }
+
+    function showResult() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        
+        gameUI.style.display = 'none';
+        resultScreen.style.display = 'flex';
+        playSound('victory');
+        
+        document.getElementById('final-score').innerText = score;
+        
+        // 渲染學習列表
+        const listContainer = document.getElementById('learned-list');
+        listContainer.innerHTML = '';
+        
+        learnedRules.forEach((typeInfo, rule) => {
+            const li = document.createElement('li');
+            const typeLabel = typeInfo === 'gerund' 
+                ? '<span class="text-green-600 font-bold ml-1">(接 -ing)</span>' 
+                : '<span class="text-orange-600 font-bold ml-1">(接 to V)</span>';
+            
+            li.innerHTML = `掌握了 <b>${rule}</b> 的用法 ${typeLabel}`;
+            listContainer.appendChild(li);
+        });
     }
 
     function loadNewQuestion() {
@@ -671,17 +686,19 @@
         feedbackMsg.classList.remove('show-feedback');
         void feedbackMsg.offsetWidth; 
 
-        if (shotDirection === 'weak') {
-            feedbackMsg.innerHTML = "💦 力度太輕！<br><span class='text-lg text-orange-600'>請用力向上方滑動！</span>";
-            feedbackMsg.style.color = "#f97316"; 
-            gameContainer.classList.add('shake-screen');
-            setTimeout(() => gameContainer.classList.remove('shake-screen'), 500);
-        } else if (shotDirection === 'miss') {
-            feedbackMsg.innerHTML = "💨 Missed!<br><span class='text-lg text-orange-600'>請明確向左或向右射球！</span>";
+        if (shotDirection === 'weak' || shotDirection === 'miss') {
+            const msg = shotDirection === 'weak' ? "力度太輕！" : "Missed!";
+            feedbackMsg.innerHTML = `💨 ${msg}<br><span class='text-lg text-orange-600'>請用力向左或右滑動！</span>`;
             feedbackMsg.style.color = "#f97316"; 
             gameContainer.classList.add('shake-screen');
             setTimeout(() => gameContainer.classList.remove('shake-screen'), 500);
         } else if (isCorrect) {
+            correctCount++;
+            progressDisplay.innerText = correctCount;
+            
+            // 記錄學到的規則
+            learnedRules.set(currentQuestion.rule, currentQuestion.type);
+
             comboCount++; 
             let comboText = "";
             if (comboCount >= 2) {
@@ -741,7 +758,6 @@
         if (isWeak) {
             const moveY = -containerRect.height * 0.35; 
             moveX = moveX * 0.6; 
-            
             ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.7)`;
             showFeedback(false, 'weak');
 
@@ -749,7 +765,6 @@
                 playSound('weak'); 
                 ball.classList.remove('animating');
                 ball.classList.add('bouncing-back');
-                
                 ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 250}px) scale(0.8) rotate(90deg)`;
                 
                 setTimeout(() => {
@@ -762,7 +777,6 @@
         }
 
         const moveY = -containerRect.height * 0.7; 
-
         ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.5)`;
 
         setTimeout(() => {
@@ -784,6 +798,14 @@
             const isCorrect = (direction === currentCorrectSide);
             showFeedback(isCorrect, direction);
 
+            const proceedNext = () => {
+                if (correctCount >= TARGET_CORRECT) {
+                    showResult();
+                } else {
+                    loadNewQuestion();
+                }
+            };
+
             if (isCorrect) {
                 playSound('swish'); 
                 ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 120}px) scale(0.4)`;
@@ -792,7 +814,6 @@
                 tempDiv.innerHTML = currentQuestion.text;
                 const keyword = tempDiv.querySelector('b').innerText; 
                 const correctAnswer = currentQuestion.type === 'gerund' ? currentQuestion.gerund : currentQuestion.inf;
-                
                 const fullSentence = tempDiv.innerText.replace(/_+\s*\([^)]+\)/, correctAnswer);
 
                 if ('speechSynthesis' in window) {
@@ -801,50 +822,35 @@
                     const cheers = ["Nice shot!", "Awesome!", "Perfect!", "Great job!"];
                     const randomCheer = cheers[Math.floor(Math.random() * cheers.length)];
                     
-                    const u0 = new SpeechSynthesisUtterance(randomCheer);
-                    u0.lang = 'en-US';
-                    u0.rate = 1.0;
-                    u0.pitch = 1.2; 
-
-                    const u1 = new SpeechSynthesisUtterance(`${keyword} ${correctAnswer}`);
-                    u1.lang = 'en-US';
-                    u1.rate = 0.85; 
-
-                    const u2 = new SpeechSynthesisUtterance(fullSentence);
-                    u2.lang = 'en-US';
-                    u2.rate = 0.85;
+                    const u0 = new SpeechSynthesisUtterance(randomCheer); u0.lang = 'en-US'; u0.rate = 1.0; u0.pitch = 1.2; 
+                    const u1 = new SpeechSynthesisUtterance(`${keyword} ${correctAnswer}`); u1.lang = 'en-US'; u1.rate = 0.85; 
+                    const u2 = new SpeechSynthesisUtterance(fullSentence); u2.lang = 'en-US'; u2.rate = 0.85;
 
                     let speechDone = false;
 
-                    u0.onend = () => {
-                        setTimeout(() => { window.speechSynthesis.speak(u1); }, 200);
-                    };
-
-                    u1.onend = () => {
-                        setTimeout(() => { window.speechSynthesis.speak(u2); }, 400);
-                    };
-
+                    u0.onend = () => { setTimeout(() => { window.speechSynthesis.speak(u1); }, 200); };
+                    u1.onend = () => { setTimeout(() => { window.speechSynthesis.speak(u2); }, 400); };
+                    
                     u2.onend = () => {
                         speechDone = true;
                         playSound('clap'); 
-                        setTimeout(loadNewQuestion, 1200); 
+                        setTimeout(proceedNext, 1200); 
                     };
 
                     setTimeout(() => {
-                        if (!speechDone && isAnimating) loadNewQuestion();
+                        if (!speechDone && isAnimating) proceedNext();
                     }, 8000); 
 
                     window.speechSynthesis.speak(u0); 
                 } else {
                     playSound('clap'); 
-                    setTimeout(() => { loadNewQuestion(); }, 1500);
+                    setTimeout(proceedNext, 1500);
                 }
             } else {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                     const oops = new SpeechSynthesisUtterance(Math.random() > 0.5 ? "Oops!" : "Try again!");
-                    oops.lang = 'en-US';
-                    oops.pitch = 0.8; 
+                    oops.lang = 'en-US'; oops.pitch = 0.8; 
                     window.speechSynthesis.speak(oops);
                 }
 
@@ -864,8 +870,8 @@
         }, 600);
     }
 
-    let startX = 0;
-    let startY = 0;
+    // --- 觸控滑動處理 ---
+    let startX = 0; let startY = 0;
 
     function handleStart(e) {
         if (isAnimating) return;
@@ -873,50 +879,38 @@
         
         if (!audioUnlocked && 'speechSynthesis' in window) {
             const silentUtterance = new SpeechSynthesisUtterance('');
-            silentUtterance.volume = 0;
-            window.speechSynthesis.speak(silentUtterance);
+            silentUtterance.volume = 0; window.speechSynthesis.speak(silentUtterance);
             audioUnlocked = true;
         }
 
         if (e.type === 'touchstart') {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
+            startX = e.touches[0].clientX; startY = e.touches[0].clientY;
         } else {
-            startX = e.clientX;
-            startY = e.clientY;
+            startX = e.clientX; startY = e.clientY;
         }
     }
 
     function handleEnd(e) {
         if (isAnimating) return;
         
-        let endX = 0;
-        let endY = 0;
+        let endX = 0; let endY = 0;
 
         if (e.type === 'touchend') {
-            endX = e.changedTouches[0].clientX;
-            endY = e.changedTouches[0].clientY;
+            endX = e.changedTouches[0].clientX; endY = e.changedTouches[0].clientY;
         } else {
-            endX = e.clientX;
-            endY = e.clientY;
+            endX = e.clientX; endY = e.clientY;
         }
 
         const diffX = endX - startX;
         const diffY = startY - endY; 
-
         const screenCenterX = window.innerWidth / 2;
         const thresholdY = window.innerHeight * 0.12; 
 
         if (diffY > 20) { 
             const isWeak = diffY < thresholdY; 
-
-            if (endX < screenCenterX - 30) {
-                shootBall('left', isWeak);  
-            } else if (endX > screenCenterX + 30) {
-                shootBall('right', isWeak); 
-            } else {
-                shootBall('miss', isWeak);  
-            }
+            if (endX < screenCenterX - 30) { shootBall('left', isWeak); } 
+            else if (endX > screenCenterX + 30) { shootBall('right', isWeak); } 
+            else { shootBall('miss', isWeak); }
         }
     }
 
@@ -926,15 +920,11 @@
     
     window.addEventListener('mouseup', (e) => {
         if (startX !== 0 && startY !== 0 && !isAnimating) {
-             handleEnd(e);
-             startX = 0;
-             startY = 0;
+             handleEnd(e); startX = 0; startY = 0;
         }
     });
 
-    ball.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-    }, {passive: false});
+    ball.addEventListener('touchmove', (e) => { e.preventDefault(); }, {passive: false});
 
 </script>
 </body>
