@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>語法投籃賽：Gerunds vs To-infinitives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0fdfa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none; /* 防止滑動時螢幕跟著捲動 */
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #d1fae5 0%, #ffffff 100%);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* 首頁選單樣式 */
+        #start-screen {
+            background: linear-gradient(135deg, #e0f2fe 0%, #d1fae5 100%);
+            backdrop-filter: blur(5px);
+        }
+
+        /* 全域 BGM 開關 */
+        #bgm-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+        }
+
+        /* 放大籃網容器 */
+        .hoop-container {
+            position: absolute;
+            top: 12%;
+            width: 42%; 
+            text-align: center;
+            z-index: 10;
+        }
+
+        .hoop-left { left: 4%; }
+        .hoop-right { right: 4%; }
+
+        /* 放大籃板與字體 */
+        .backboard {
+            width: 100%;
+            height: 110px; 
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 5px solid #ef4444; 
+            margin: 0 auto;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.6rem; 
+            color: #1f2937;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 0 5px;
+            word-wrap: break-word;
+            line-height: 1.2;
+        }
+
+        /* 放大籃網 */
+        .net {
+            width: 60%;
+            height: 70px;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 5px,
+                #cbd5e1 5px,
+                #cbd5e1 7px
+            ), repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 5px,
+                #cbd5e1 5px,
+                #cbd5e1 7px
+            );
+            margin: 0 auto;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            border-top: 6px solid #f97316;
+            position: relative;
+            top: -5px;
+            z-index: 11;
+        }
+
+        /* 句子顯示框 */
+        #sentence-box {
+            position: absolute;
+            bottom: 22%;
+            width: 90%;
+            left: 5%;
+            background-color: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 3px solid #bfdbfe;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+        }
+
+        #sentence-text {
+            text-align: center;
+            font-size: 1.15rem;
+            color: #374151;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        #ball {
+            position: absolute;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background-color: #f97316;
+            border-radius: 50%;
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.3), 0 10px 15px rgba(0,0,0,0.2);
+            cursor: grab;
+            z-index: 20;
+            user-select: none;
+            background-image: radial-gradient(circle at 20px 20px, rgba(255,255,255,0.2) 0%, transparent 50%),
+                              linear-gradient(to right, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%),
+                              linear-gradient(to bottom, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%);
+        }
+
+        #ball:active { cursor: grabbing; }
+
+        .animating { transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .bouncing-back { transition: all 0.5s cubic-bezier(0.5, 0, 0.5, 1); }
+        .correct-flash { animation: flashGreen 0.5s ease-out; }
+        .wrong-flash { animation: flashRed 0.5s ease-out; }
+
+        /* 震動動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+            20%, 40%, 60%, 80% { transform: translateX(8px); }
+        }
+        .shake-screen {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes flashGreen {
+            0% { background-color: #22c55e; color: white;}
+            100% { background-color: rgba(255, 255, 255, 0.95); color: #1f2937; }
+        }
+        @keyframes flashRed {
+            0% { background-color: #ef4444; color: white; }
+            100% { background-color: rgba(255, 255, 255, 0.95); color: #1f2937; }
+        }
+
+        #feedback-msg {
+            position: absolute;
+            top: 40%;
+            width: 100%;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            z-index: 30;
+        }
+
+        .show-feedback {
+            opacity: 1 !important;
+            animation: popUp 1s ease-out forwards;
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+            20% { transform: scale(1.2) translateY(0); opacity: 1; }
+            80% { transform: scale(1) translateY(0); opacity: 1; }
+            100% { transform: scale(0.8) translateY(-20px); opacity: 0; }
+        }
+
+        #score-board {
+            position: absolute;
+            top: 2%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e40af;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 38%;
+            width: 100%;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.95rem;
+            pointer-events: none;
+            animation: pulseText 2s infinite;
+            z-index: 5;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <!-- 全域 BGM 控制按鈕 -->
+    <button id="bgm-btn" onclick="toggleBGM()" class="text-sm font-bold bg-gray-400 text-white rounded-full px-4 py-2 shadow-lg transition-colors border-2 border-white">
+        🔈 節奏: 關
+    </button>
+
+    <!-- 首頁選單 (Start Menu) -->
+    <div id="start-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center w-11/12 max-w-sm border-4 border-blue-200">
+            <div class="text-5xl mb-4">🏀</div>
+            <h1 class="text-3xl font-extrabold text-blue-800 mb-2 drop-shadow-sm">語法投籃賽</h1>
+            <p class="text-lg text-gray-600 font-semibold mb-6">Gerunds vs To-infinitives</p>
+            
+            <p class="text-gray-500 mb-4 text-sm font-semibold">請選擇關卡難度：</p>
+            
+            <button onclick="startGame('simple')" class="w-full py-4 mb-4 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-green-700">
+                🟢 簡單關卡
+            </button>
+            <button onclick="startGame('hard')" class="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-orange-700">
+                🔥 挑戰關卡
+            </button>
+        </div>
+    </div>
+
+    <!-- 遊戲主畫面 (Game UI) - 初始隱藏 -->
+    <div id="game-ui" style="display: none; width: 100%; height: 100%;">
+        
+        <!-- 加入連擊顯示 -->
+        <div id="score-board" class="flex items-center gap-2">
+            分數: <span id="score">0</span>
+            <span id="combo-display" class="hidden text-yellow-300 text-sm ml-2 animate-pulse">🔥 Combo!</span>
+        </div>
+        
+        <!-- 返回主選單按鈕 -->
+        <button onclick="showMenu()" class="absolute top-4 right-4 z-50 text-2xl bg-white/80 rounded-full p-2 shadow backdrop-blur-sm border border-gray-200" title="回首頁">🏠</button>
+
+        <!-- 左邊籃框：永遠是 Gerund -->
+        <div class="hoop-container hoop-left" id="hoop-left">
+            <div class="backboard" id="board-left">選項1</div>
+            <div class="net"></div>
+        </div>
+
+        <!-- 右邊籃框：永遠是 To-infinitive -->
+        <div class="hoop-container hoop-right" id="hoop-right">
+            <div class="backboard" id="board-right">選項2</div>
+            <div class="net"></div>
+        </div>
+
+        <!-- 提示訊息 -->
+        <div id="feedback-msg">正確！</div>
+
+        <!-- 操作提示 -->
+        <div class="instruction" id="instruction-text">⬆️ 將籃球明確地滑向左或右 ⬆️</div>
+
+        <!-- 句子情境框 -->
+        <div id="sentence-box">
+            <p id="sentence-text"></p>
+        </div>
+
+        <!-- 籃球 -->
+        <div id="ball"></div>
+    </div>
+</div>
+
+<script>
+    // --- 音效與音樂引擎 (Web Audio API) ---
+    let audioCtx;
+    let audioUnlocked = false;
+
+    // BGM (背景節奏) 相關變數
+    let isBgmPlaying = false;
+    let bgmHasBeenToggled = false;
+    let nextNoteTime = 0;
+    let bgmStep = 0;
+    let bgmTimerID;
+    const lookahead = 25.0; // ms
+    const scheduleAheadTime = 0.1; // s
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    // --- 8-bit 背景音樂合成器 (Step Sequencer) ---
+    function nextNote() {
+        const secondsPerBeat = 60.0 / 120; // 節拍速度：120 BPM
+        nextNoteTime += 0.25 * secondsPerBeat; // 16分音符的長度
+        bgmStep++;
+        if (bgmStep === 16) bgmStep = 0; // 16步一循環
+    }
+
+    function scheduleNote(stepNumber, time) {
+        // 1. 低音旋律線 (方波 Bassline)
+        const notes = [
+            130.81, 0, 130.81, 0,  155.56, 0, 174.61, 0, // C3, C3, D#3, F3
+            130.81, 0, 130.81, 0,  196.00, 0, 174.61, 0  // C3, C3, G3, F3
+        ];
+        const freq = notes[stepNumber];
+
+        if (freq > 0) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, time);
+            gain.gain.setValueAtTime(0.04, time); // 音量放低，避免蓋過音效與語音
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(time);
+            osc.stop(time + 0.1);
+        }
+
+        // 2. 爵士鼓節奏 (Kick, Snare, Hi-hat)
+        if (stepNumber === 0 || stepNumber === 8) {
+            // 大鼓 Kick (正弦波迅速降頻)
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, time);
+            osc.frequency.exponentialRampToValueAtTime(0.001, time + 0.1);
+            gain.gain.setValueAtTime(0.1, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(time);
+            osc.stop(time + 0.1);
+        } else if (stepNumber === 4 || stepNumber === 12) {
+            // 小鼓 Snare (白噪音 + 高通濾波)
+            const bufferSize = audioCtx.sampleRate * 0.1;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 1000;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.04, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(time);
+        } else if (stepNumber % 2 !== 0) {
+            // 雙鈸 Hi-hat (極短的白噪音)
+            const bufferSize = audioCtx.sampleRate * 0.05;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 5000;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.015, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(time);
+        }
+    }
+
+    function scheduler() {
+        while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+            scheduleNote(bgmStep, nextNoteTime);
+            nextNote();
+        }
+        bgmTimerID = setTimeout(scheduler, lookahead);
+    }
+
+    function toggleBGM() {
+        initAudio();
+        const btn = document.getElementById('bgm-btn');
+        bgmHasBeenToggled = true; // 記錄玩家已手動操作過開關
+
+        if (isBgmPlaying) {
+            clearTimeout(bgmTimerID);
+            isBgmPlaying = false;
+            btn.innerHTML = '🔈 節奏: 關';
+            btn.classList.replace('bg-indigo-500', 'bg-gray-400');
+        } else {
+            nextNoteTime = audioCtx.currentTime + 0.05; // 稍微延遲一點點開始，避免爆音
+            scheduler();
+            isBgmPlaying = true;
+            btn.innerHTML = '🔊 節奏: 開';
+            btn.classList.replace('bg-gray-400', 'bg-indigo-500');
+        }
+    }
+
+    // --- 音效函數 (SFX) ---
+    function playSound(type) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+        } else if (type === 'combo') {
+            const frequencies = [523.25, 659.25, 783.99, 1046.50];
+            frequencies.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now + index * 0.1);
+                gain.gain.setValueAtTime(0, now + index * 0.1);
+                gain.gain.linearRampToValueAtTime(0.2, now + index * 0.1 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.1);
+                osc.stop(now + index * 0.1 + 0.2);
+            });
+        } else if (type === 'aww') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.5);
+        } else if (type === 'shoot') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'swish') {
+            const bufferSize = audioCtx.sampleRate * 0.3;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1200;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(now);
+        } else if (type === 'bounce') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
+            gain.gain.setValueAtTime(0.8, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        } else if (type === 'weak') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(50, now + 0.4);
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+        } else if (type === 'clap') {
+            for (let i = 0; i < 30; i++) {
+                const delay = Math.random() * 0.8; 
+                const clapTime = now + delay;
+                
+                const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let j = 0; j < bufferSize; j++) {
+                    data[j] = Math.random() * 2 - 1;
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1000 + Math.random() * 500; 
+                
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0, clapTime);
+                gain.gain.linearRampToValueAtTime(0.4, clapTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.05);
+                
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(clapTime);
+            }
+        }
+    }
+
+    // --- 題庫設定 ---
+    const simpleQuestions = [
+        { text: 'I <b class="text-blue-600 text-xl">dislike</b> ________ (eat) spicy food.', gerund: 'eating', inf: 'to eat', type: 'gerund', rule: 'dislike + -ing' },
+        { text: 'The children <b class="text-blue-600 text-xl">enjoy</b> ________ (play) English games.', gerund: 'playing', inf: 'to play', type: 'gerund', rule: 'enjoy + -ing' },
+        { text: '<b class="text-blue-600 text-xl">Stop</b> ________ (talk) in class.', gerund: 'talking', inf: 'to talk', type: 'gerund', rule: 'stop + -ing' },
+        { text: 'I <b class="text-blue-600 text-xl">practise</b> ________ (dance) every day.', gerund: 'dancing', inf: 'to dance', type: 'gerund', rule: 'practise + -ing' },
+        { text: '<b class="text-blue-600 text-xl">Keep</b> ________ (try) and you will improve!', gerund: 'trying', inf: 'to try', type: 'gerund', rule: 'keep + -ing' },
+        { text: 'Sarah <b class="text-blue-600 text-xl">forgot</b> ________ (do) her homework.', gerund: 'doing', inf: 'to do', type: 'infinitive', rule: 'forget + to Verb' },
+        { text: 'I <b class="text-blue-600 text-xl">learned</b> ________ (play) the violin.', gerund: 'playing', inf: 'to play', type: 'infinitive', rule: 'learn + to Verb' },
+        { text: 'We <b class="text-blue-600 text-xl">need</b> ________ (drink) lots of water.', gerund: 'drinking', inf: 'to drink', type: 'infinitive', rule: 'need + to Verb' },
+        { text: '<b class="text-blue-600 text-xl">Remember</b> ________ (take) an umbrella.', gerund: 'taking', inf: 'to take', type: 'infinitive', rule: 'remember + to Verb' },
+        { text: 'I <b class="text-blue-600 text-xl">want</b> ________ (travel) to different places.', gerund: 'travelling', inf: 'to travel', type: 'infinitive', rule: 'want + to Verb' }
+    ];
+
+    const hardQuestions = [
+        { text: 'The children <b class="text-blue-600 text-xl">enjoyed</b> ________ (feed) the animals at the zoo.', gerund: 'feeding', inf: 'to feed', type: 'gerund', rule: 'enjoy + -ing' },
+        { text: 'Some students <b class="text-blue-600 text-xl">keep</b> ________ (talk) in class.', gerund: 'talking', inf: 'to talk', type: 'gerund', rule: 'keep + -ing' },
+        { text: 'Sally is <b class="text-blue-600 text-xl">good at</b> ________ (play) volleyball.', gerund: 'playing', inf: 'to play', type: 'gerund', rule: '介詞 (at) + -ing' },
+        { text: 'Ted is <b class="text-blue-600 text-xl">excited about</b> ________ (see) his puppy.', gerund: 'seeing', inf: 'to see', type: 'gerund', rule: '介詞 (about) + -ing' },
+        { text: 'I really don\'t <b class="text-blue-600 text-xl">want</b> ________ (repeat) Form 1.', gerund: 'repeating', inf: 'to repeat', type: 'infinitive', rule: 'want + to Verb' },
+        { text: 'He <b class="text-blue-600 text-xl">learnt</b> ________ (swim) when he was 4.', gerund: 'swimming', inf: 'to swim', type: 'infinitive', rule: 'learn + to Verb' },
+        { text: '<b class="text-blue-600 text-xl">Remember</b> ________ (go) with someone.', gerund: 'going', inf: 'to go', type: 'infinitive', rule: 'remember + to Verb' }
+    ];
+
+    let activeQuestions = []; 
+    let currentQuestion = {};
+    let currentCorrectSide = ''; 
+    let score = 0;
+    let comboCount = 0; 
+    let isAnimating = false;
+
+    const ball = document.getElementById('ball');
+    const scoreDisplay = document.getElementById('score');
+    const comboDisplay = document.getElementById('combo-display'); 
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const boardLeft = document.getElementById('board-left');
+    const boardRight = document.getElementById('board-right');
+    const sentenceText = document.getElementById('sentence-text');
+    const instructionText = document.getElementById('instruction-text');
+    const gameContainer = document.getElementById('game-container');
+    const startScreen = document.getElementById('start-screen');
+    const gameUI = document.getElementById('game-ui');
+
+    const ballInitialBottom = "5%";
+    const ballInitialLeft = "50%";
+
+    // --- 遊戲流程控制 ---
+    function startGame(level) {
+        initAudio(); 
+        playSound('click'); 
+        
+        // 如果玩家未手動關閉過，開始遊戲時自動播放背景音樂
+        if (!isBgmPlaying && !bgmHasBeenToggled) {
+            toggleBGM();
+        }
+
+        startScreen.style.display = 'none';
+        gameUI.style.display = 'block';
+        
+        activeQuestions = level === 'simple' ? [...simpleQuestions] : [...hardQuestions];
+        
+        score = 0;
+        scoreDisplay.innerText = score;
+        instructionText.style.display = 'block';
+        
+        if (!audioUnlocked && 'speechSynthesis' in window) {
+            const silentUtterance = new SpeechSynthesisUtterance('');
+            silentUtterance.volume = 0;
+            window.speechSynthesis.speak(silentUtterance);
+            audioUnlocked = true;
+        }
+        
+        comboCount = 0;
+        comboDisplay.classList.add('hidden');
+        loadNewQuestion();
+    }
+
+    function showMenu() {
+        initAudio();
+        playSound('click'); 
+        
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); 
+        }
+        startScreen.style.display = 'flex';
+        gameUI.style.display = 'none';
+        isAnimating = false;
+        ball.className = '';
+        ball.style.transform = `translateX(-50%) scale(1)`;
+        ball.style.bottom = ballInitialBottom;
+        ball.style.left = ballInitialLeft;
+    }
+
+    function loadNewQuestion() {
+        const randomIndex = Math.floor(Math.random() * activeQuestions.length);
+        currentQuestion = activeQuestions[randomIndex];
+        
+        boardLeft.innerText = currentQuestion.gerund;
+        boardRight.innerText = currentQuestion.inf;
+        
+        currentCorrectSide = currentQuestion.type === 'gerund' ? 'left' : 'right';
+        sentenceText.innerHTML = currentQuestion.text;
+
+        ball.className = '';
+        ball.style.transform = `translateX(-50%) scale(1)`;
+        ball.style.bottom = ballInitialBottom;
+        ball.style.left = ballInitialLeft;
+        isAnimating = false;
+    }
+
+    function showFeedback(isCorrect, shotDirection) {
+        feedbackMsg.classList.remove('show-feedback');
+        void feedbackMsg.offsetWidth; 
+
+        if (shotDirection === 'weak') {
+            feedbackMsg.innerHTML = "💦 力度太輕！<br><span class='text-lg text-orange-600'>請用力向上方滑動！</span>";
+            feedbackMsg.style.color = "#f97316"; 
+            gameContainer.classList.add('shake-screen');
+            setTimeout(() => gameContainer.classList.remove('shake-screen'), 500);
+        } else if (shotDirection === 'miss') {
+            feedbackMsg.innerHTML = "💨 Missed!<br><span class='text-lg text-orange-600'>請明確向左或向右射球！</span>";
+            feedbackMsg.style.color = "#f97316"; 
+            gameContainer.classList.add('shake-screen');
+            setTimeout(() => gameContainer.classList.remove('shake-screen'), 500);
+        } else if (isCorrect) {
+            comboCount++; 
+            let comboText = "";
+            if (comboCount >= 2) {
+                comboDisplay.classList.remove('hidden');
+                comboDisplay.innerText = `🔥 ${comboCount} Combo!`;
+                playSound('combo'); 
+                score += 5 * comboCount; 
+                comboText = `<br><span class='text-sm text-yellow-500'>連擊加分 +${5 * comboCount}</span>`;
+            } else {
+                comboDisplay.classList.add('hidden');
+            }
+
+            feedbackMsg.innerHTML = `🌟 Swish! 🌟${comboText}<br><span class='text-lg text-blue-800 mt-2 block'>🔊 聆聽讀音...</span>`;
+            feedbackMsg.style.color = "#22c55e"; 
+            score += 10;
+            scoreDisplay.innerText = score;
+            
+            const targetBoard = shotDirection === 'left' ? boardLeft : boardRight;
+            targetBoard.classList.add('correct-flash');
+            setTimeout(() => targetBoard.classList.remove('correct-flash'), 500);
+        } else {
+            comboCount = 0; 
+            comboDisplay.classList.add('hidden');
+            playSound('aww'); 
+
+            feedbackMsg.innerHTML = `❌ 錯誤<br><span class="text-lg text-gray-700">記住: ${currentQuestion.rule}</span>`;
+            feedbackMsg.style.color = "#ef4444"; 
+            
+            const targetBoard = shotDirection === 'left' ? boardLeft : boardRight;
+            targetBoard.classList.add('wrong-flash');
+            setTimeout(() => targetBoard.classList.remove('wrong-flash'), 500);
+        }
+
+        feedbackMsg.classList.add('show-feedback');
+    }
+
+    function shootBall(direction, isWeak = false) {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        if(score > 0 || direction) {
+            instructionText.style.display = 'none';
+        }
+
+        ball.classList.add('animating');
+        playSound('shoot'); 
+
+        const containerRect = gameContainer.getBoundingClientRect();
+        
+        let moveX = 0;
+        if (direction === 'left') {
+            moveX = -containerRect.width * 0.25; 
+        } else if (direction === 'right') {
+            moveX = containerRect.width * 0.25; 
+        }
+
+        if (isWeak) {
+            const moveY = -containerRect.height * 0.35; 
+            moveX = moveX * 0.6; 
+            
+            ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.7)`;
+            showFeedback(false, 'weak');
+
+            setTimeout(() => {
+                playSound('weak'); 
+                ball.classList.remove('animating');
+                ball.classList.add('bouncing-back');
+                
+                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 250}px) scale(0.8) rotate(90deg)`;
+                
+                setTimeout(() => {
+                    ball.classList.remove('bouncing-back');
+                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
+                    isAnimating = false; 
+                }, 600);
+            }, 500); 
+            return;
+        }
+
+        const moveY = -containerRect.height * 0.7; 
+
+        ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.5)`;
+
+        setTimeout(() => {
+            if (direction === 'miss') {
+                playSound('bounce'); 
+                showFeedback(false, 'miss');
+                ball.classList.remove('animating');
+                ball.classList.add('bouncing-back');
+                
+                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 200}px) scale(0.6) rotate(180deg)`;
+                setTimeout(() => {
+                    ball.classList.remove('bouncing-back');
+                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
+                    isAnimating = false;
+                }, 800);
+                return;
+            }
+
+            const isCorrect = (direction === currentCorrectSide);
+            showFeedback(isCorrect, direction);
+
+            if (isCorrect) {
+                playSound('swish'); 
+                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 120}px) scale(0.4)`;
+                
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = currentQuestion.text;
+                const keyword = tempDiv.querySelector('b').innerText; 
+                const correctAnswer = currentQuestion.type === 'gerund' ? currentQuestion.gerund : currentQuestion.inf;
+                
+                const fullSentence = tempDiv.innerText.replace(/_+\s*\([^)]+\)/, correctAnswer);
+
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); 
+
+                    const cheers = ["Nice shot!", "Awesome!", "Perfect!", "Great job!"];
+                    const randomCheer = cheers[Math.floor(Math.random() * cheers.length)];
+                    
+                    const u0 = new SpeechSynthesisUtterance(randomCheer);
+                    u0.lang = 'en-US';
+                    u0.rate = 1.0;
+                    u0.pitch = 1.2; 
+
+                    const u1 = new SpeechSynthesisUtterance(`${keyword} ${correctAnswer}`);
+                    u1.lang = 'en-US';
+                    u1.rate = 0.85; 
+
+                    const u2 = new SpeechSynthesisUtterance(fullSentence);
+                    u2.lang = 'en-US';
+                    u2.rate = 0.85;
+
+                    let speechDone = false;
+
+                    u0.onend = () => {
+                        setTimeout(() => { window.speechSynthesis.speak(u1); }, 200);
+                    };
+
+                    u1.onend = () => {
+                        setTimeout(() => { window.speechSynthesis.speak(u2); }, 400);
+                    };
+
+                    u2.onend = () => {
+                        speechDone = true;
+                        playSound('clap'); 
+                        setTimeout(loadNewQuestion, 1200); 
+                    };
+
+                    setTimeout(() => {
+                        if (!speechDone && isAnimating) loadNewQuestion();
+                    }, 8000); 
+
+                    window.speechSynthesis.speak(u0); 
+                } else {
+                    playSound('clap'); 
+                    setTimeout(() => { loadNewQuestion(); }, 1500);
+                }
+            } else {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const oops = new SpeechSynthesisUtterance(Math.random() > 0.5 ? "Oops!" : "Try again!");
+                    oops.lang = 'en-US';
+                    oops.pitch = 0.8; 
+                    window.speechSynthesis.speak(oops);
+                }
+
+                playSound('bounce'); 
+                ball.classList.remove('animating');
+                ball.classList.add('bouncing-back');
+                
+                const bounceX = direction === 'left' ? moveX + 150 : moveX - 150;
+                ball.style.transform = `translate(calc(-50% + ${bounceX}px), ${moveY + 200}px) scale(0.6) rotate(180deg)`;
+
+                setTimeout(() => {
+                    ball.classList.remove('bouncing-back');
+                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
+                    isAnimating = false;
+                }, 800);
+            }
+        }, 600);
+    }
+
+    let startX = 0;
+    let startY = 0;
+
+    function handleStart(e) {
+        if (isAnimating) return;
+        initAudio(); 
+        
+        if (!audioUnlocked && 'speechSynthesis' in window) {
+            const silentUtterance = new SpeechSynthesisUtterance('');
+            silentUtterance.volume = 0;
+            window.speechSynthesis.speak(silentUtterance);
+            audioUnlocked = true;
+        }
+
+        if (e.type === 'touchstart') {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        } else {
+            startX = e.clientX;
+            startY = e.clientY;
+        }
+    }
+
+    function handleEnd(e) {
+        if (isAnimating) return;
+        
+        let endX = 0;
+        let endY = 0;
+
+        if (e.type === 'touchend') {
+            endX = e.changedTouches[0].clientX;
+            endY = e.changedTouches[0].clientY;
+        } else {
+            endX = e.clientX;
+            endY = e.clientY;
+        }
+
+        const diffX = endX - startX;
+        const diffY = startY - endY; 
+
+        const screenCenterX = window.innerWidth / 2;
+        const thresholdY = window.innerHeight * 0.12; 
+
+        if (diffY > 20) { 
+            const isWeak = diffY < thresholdY; 
+
+            if (endX < screenCenterX - 30) {
+                shootBall('left', isWeak);  
+            } else if (endX > screenCenterX + 30) {
+                shootBall('right', isWeak); 
+            } else {
+                shootBall('miss', isWeak);  
+            }
+        }
+    }
+
+    ball.addEventListener('touchstart', handleStart, {passive: false});
+    ball.addEventListener('touchend', handleEnd);
+    ball.addEventListener('mousedown', handleStart);
+    
+    window.addEventListener('mouseup', (e) => {
+        if (startX !== 0 && startY !== 0 && !isAnimating) {
+             handleEnd(e);
+             startX = 0;
+             startY = 0;
+        }
+    });
+
+    ball.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+    }, {passive: false});
+
+</script>
+</body>
+</html>
