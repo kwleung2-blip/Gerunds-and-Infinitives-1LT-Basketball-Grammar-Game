@@ -1,931 +1,1150 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>語法投籃賽：Gerunds vs To-infinitives</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Possessive Adjectives Maze Adventure</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Lexend:wght@400;600;800&display=swap');
+        
         body {
-            margin: 0;
-            overflow: hidden;
-            background-color: #f0fdfa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Lexend', 'Microsoft JhengHei', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
             touch-action: none;
-        }
-        
-        #game-container {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            max-width: 600px;
-            margin: 0 auto;
-            background: linear-gradient(180deg, #d1fae5 0%, #ffffff 100%);
-            overflow: hidden;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-        }
-
-        #start-screen, #result-screen {
-            background: linear-gradient(135deg, #e0f2fe 0%, #d1fae5 100%);
-            backdrop-filter: blur(5px);
-        }
-
-        #bgm-btn {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            z-index: 100;
-        }
-
-        .hoop-container {
-            position: absolute;
-            top: 12%;
-            width: 42%; 
-            text-align: center;
-            z-index: 10;
-        }
-        .hoop-left { left: 4%; }
-        .hoop-right { right: 4%; }
-
-        .backboard {
-            width: 100%;
-            height: 110px; 
-            background-color: rgba(255, 255, 255, 0.95);
-            border: 5px solid #ef4444; 
-            margin: 0 auto;
-            border-radius: 8px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.6rem; 
-            color: #1f2937;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            padding: 0 5px;
-            word-wrap: break-word;
-            line-height: 1.2;
-        }
-
-        .net {
-            width: 60%;
-            height: 70px;
-            background: repeating-linear-gradient(45deg, transparent, transparent 5px, #cbd5e1 5px, #cbd5e1 7px), 
-                        repeating-linear-gradient(-45deg, transparent, transparent 5px, #cbd5e1 5px, #cbd5e1 7px);
-            margin: 0 auto;
-            border-bottom-left-radius: 20px;
-            border-bottom-right-radius: 20px;
-            border-top: 6px solid #f97316;
-            position: relative;
-            top: -5px;
-            z-index: 11;
-        }
-
-        #sentence-box {
-            position: absolute;
-            bottom: 22%;
-            width: 90%;
-            left: 5%;
-            background-color: white;
-            padding: 15px;
-            border-radius: 15px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            border: 3px solid #bfdbfe;
-            min-height: 90px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 15;
-        }
-
-        #sentence-text {
-            text-align: center;
-            font-size: 1.15rem;
-            color: #374151;
-            margin: 0;
-            line-height: 1.4;
-        }
-
-        #ball {
-            position: absolute;
-            bottom: 5%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 80px;
-            background-color: #f97316;
-            border-radius: 50%;
-            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.3), 0 10px 15px rgba(0,0,0,0.2);
-            cursor: grab;
-            z-index: 20;
+            -webkit-user-select: none;
             user-select: none;
-            background-image: radial-gradient(circle at 20px 20px, rgba(255,255,255,0.2) 0%, transparent 50%),
-                              linear-gradient(to right, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%),
-                              linear-gradient(to bottom, transparent 48%, #9a3412 48%, #9a3412 52%, transparent 52%);
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
         }
-        #ball:active { cursor: grabbing; }
 
-        .animating { transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-        .bouncing-back { transition: all 0.5s cubic-bezier(0.5, 0, 0.5, 1); }
-        .correct-flash { animation: flashGreen 0.5s ease-out; }
-        .wrong-flash { animation: flashRed 0.5s ease-out; }
+        .pixel-font {
+            font-family: 'Fredoka One', cursive;
+        }
 
+        /* Glassmorphism panel styling */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px rgba(255, 255, 255, 0.15) solid;
+        }
+
+        /* Neon tactile glowing borders */
+        .neon-btn-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .neon-btn-amber {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+        .neon-btn-rose {
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+        }
+
+        /* Red light flash on mistake */
+        @keyframes flash-red {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(244, 63, 94, 0.25); }
+        }
+        .flash-red-effect {
+            animation: flash-red 0.3s ease-out;
+        }
+
+        /* Full gameplay container shake on mistake */
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
-            20%, 40%, 60%, 80% { transform: translateX(8px); }
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-10px, 8px) rotate(-1deg); }
+            40% { transform: translate(10px, -8px) rotate(1deg); }
+            60% { transform: translate(-8px, -8px) rotate(-1deg); }
+            80% { transform: translate(8px, 8px) rotate(1deg); }
         }
-        .shake-screen { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
-
-        @keyframes flashGreen {
-            0% { background-color: #22c55e; color: white;}
-            100% { background-color: rgba(255, 255, 255, 0.95); color: #1f2937; }
-        }
-        @keyframes flashRed {
-            0% { background-color: #ef4444; color: white; }
-            100% { background-color: rgba(255, 255, 255, 0.95); color: #1f2937; }
+        .shake-effect {
+            animation: shake 0.35s ease-in-out;
         }
 
-        #feedback-msg {
-            position: absolute;
-            top: 40%;
-            width: 100%;
-            text-align: center;
-            font-size: 2rem;
-            font-weight: bold;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-            z-index: 30;
+        /* High frequency micro-vibrations for the 30-second timer alert */
+        @keyframes timer-vibrate {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            10% { transform: translate(-4px, -2px) scale(1.15); }
+            20% { transform: translate(4px, 2px) scale(1.15); }
+            30% { transform: translate(-4px, 2px) scale(1.15); }
+            40% { transform: translate(4px, -2px) scale(1.15); }
+            50% { transform: translate(-2px, -4px) scale(1.15); }
+            60% { transform: translate(2px, 4px) scale(1.15); }
+            70% { transform: translate(-4px, 2px) scale(1.15); }
+            80% { transform: translate(4px, -2px) scale(1.15); }
+            90% { transform: translate(-2px, -2px) scale(1.1); }
+        }
+        .timer-shake-active {
+            animation: timer-vibrate 0.8s ease-in-out;
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.8);
         }
 
-        .show-feedback {
-            opacity: 1 !important;
-            animation: popUp 1s ease-out forwards;
+        /* Physics scaling feedback on virtual D-pad buttons */
+        .dpad-active {
+            transform: scale(0.90) translateY(4px);
+            filter: brightness(1.2);
         }
 
-        @keyframes popUp {
-            0% { transform: scale(0.5) translateY(20px); opacity: 0; }
-            20% { transform: scale(1.2) translateY(0); opacity: 1; }
-            80% { transform: scale(1) translateY(0); opacity: 1; }
-            100% { transform: scale(0.8) translateY(-20px); opacity: 0; }
+        /* Safe area alignment viewport to prevent iOS Safari drag bouncing */
+        .safe-area-container {
+            height: 100vh;
+            height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
-
-        #score-board {
-            position: absolute;
-            top: 2%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e40af;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            z-index: 5;
-            white-space: nowrap;
-        }
-
-        .instruction {
-            position: absolute;
-            bottom: 38%;
-            width: 100%;
-            text-align: center;
-            color: #64748b;
-            font-size: 0.95rem;
-            pointer-events: none;
-            animation: pulseText 2s infinite;
-            z-index: 5;
-        }
-
-        @keyframes pulseText {
-            0%, 100% { opacity: 0.5; }
-            50% { opacity: 1; }
-        }
-        
-        /* 自定義捲軸 */
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px;}
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px;}
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body>
+<body class="p-3 sm:p-6 text-slate-100 flex items-center justify-center">
 
-<div id="game-container">
-    
-    <!-- 全域 BGM 控制按鈕 -->
-    <button id="bgm-btn" onclick="toggleBGM()" class="text-sm font-bold bg-gray-400 text-white rounded-full px-4 py-2 shadow-lg transition-colors border-2 border-white">
-        🔈 節奏: 關
-    </button>
-
-    <!-- 首頁選單 -->
-    <div id="start-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center">
-        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center w-11/12 max-w-sm border-4 border-blue-200">
-            <div class="text-5xl mb-4">🏀</div>
-            <h1 class="text-3xl font-extrabold text-blue-800 mb-2 drop-shadow-sm">語法投籃賽</h1>
-            <p class="text-lg text-gray-600 font-semibold mb-6">Gerunds vs To-infinitives</p>
+    <!-- Responsive Screen Bound Frame for iPad & iPhone -->
+    <div class="safe-area-container w-full max-w-4xl">
+        
+        <!-- Arcade/Cyberpunk styled cabinet container -->
+        <div id="game-frame" class="w-full bg-slate-900 rounded-3xl shadow-[0_0_50px_rgba(99,102,241,0.25)] border-4 border-indigo-500 overflow-hidden flex flex-col relative">
             
-            <p class="text-gray-500 mb-4 text-sm font-semibold">目標：連續投進 10 球！</p>
-            
-            <button onclick="startGame('simple')" class="w-full py-4 mb-4 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-green-700">
-                🟢 簡單關卡
-            </button>
-            <button onclick="startGame('hard')" class="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-orange-700">
-                🔥 挑戰關卡
-            </button>
-        </div>
-    </div>
-
-    <!-- 結算畫面 (Result Screen) -->
-    <div id="result-screen" class="absolute inset-0 z-50 flex-col items-center justify-center" style="display: none;">
-        <div class="bg-white p-6 rounded-2xl shadow-2xl text-center w-11/12 max-w-md border-4 border-yellow-400 max-h-[90vh] flex flex-col">
-            <div class="text-5xl mb-2 animate-bounce">🏆</div>
-            <h2 class="text-3xl font-extrabold text-yellow-600 mb-2">比賽結束！</h2>
-            <p class="text-lg font-bold text-gray-700 mb-4 bg-gray-100 py-2 rounded-lg">最終積分: <span id="final-score" class="text-blue-600 text-2xl">0</span></p>
-            
-            <div class="text-left bg-blue-50 p-4 rounded-xl mb-4 flex-1 overflow-y-auto custom-scrollbar">
-                <h3 class="font-bold text-lg text-blue-800 mb-2 border-b-2 border-blue-200 pb-1">📚 這次遊戲你學到了：</h3>
-                <ul id="learned-list" class="list-disc list-inside text-gray-700 text-sm space-y-2">
-                    <!-- JS 將會填充這裡 -->
-                </ul>
+            <!-- Game Header Status Bar -->
+            <div class="bg-indigo-950/90 text-white p-4 flex justify-between items-center border-b-4 border-indigo-500">
+                <h1 class="text-xl sm:text-2xl font-black tracking-wider flex items-center gap-2 text-indigo-300">
+                    ✨ Possessive Adjectives Maze
+                </h1>
+                
+                <div id="game-status" class="hidden flex items-center gap-3 sm:gap-6">
+                    <!-- Progress Stars Track -->
+                    <div class="flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-2xl border border-slate-700">
+                        <span class="text-xs font-bold text-slate-400 mr-1 hidden sm:inline">Progress</span>
+                        <div id="progress-stars" class="flex gap-1 text-sm">
+                            <!-- Populated in Javascript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Countdown Timer -->
+                    <div id="timer-badge" class="bg-rose-600/90 px-4 py-1.5 rounded-full text-base font-extrabold flex items-center gap-1.5 shadow-lg border border-rose-400 transition-all duration-150">
+                        ⏱️ <span id="timer-text" class="pixel-font tracking-widest text-white">02:30</span>
+                    </div>
+                </div>
             </div>
 
-            <button onclick="showMenu()" class="w-full py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xl font-bold shadow-lg transform transition active:scale-95 border-b-4 border-blue-700 mt-auto">
-                🏠 回到主頁
-            </button>
+            <!-- Main Interactive Content Area -->
+            <div id="screen-viewport" class="p-4 sm:p-6 flex-1 flex flex-col justify-center min-h-[460px] relative transition-all duration-300">
+                
+                <!-- SCREEN 1: MAIN MENU (Clean aesthetic with simplified flat difficulty selectors) -->
+                <div id="screen-menu" class="space-y-8 py-6 text-center z-10">
+                    <div class="space-y-4">
+                        <span class="inline-block bg-indigo-500/30 text-indigo-300 text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-widest border border-indigo-400/40">
+                            🚀 Welcome to English Arena
+                        </span>
+                        <h2 class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-pink-400 leading-tight">
+                            Grammar Hero!
+                        </h2>
+                        <p class="text-slate-300 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+                            Control the boy 👦 through the magical maze to find the correct 
+                            <span class="bg-indigo-950 px-1.5 py-0.5 rounded text-indigo-300 font-bold">Possessive Adjective</span>!<br>
+                            Beat <span class="text-yellow-300 font-bold">7 Stages</span> within the time limit to win.
+                        </p>
+                    </div>
+                    
+                    <!-- Difficulty Selection Buttons (Optimized for iPhone touch area) -->
+                    <div class="max-w-xs mx-auto space-y-4">
+                        <h3 class="text-md font-bold text-slate-400 flex justify-center items-center gap-2">
+                            🎮 TAP TO CHOOSE LEVEL
+                        </h3>
+                        
+                        <!-- Easy -->
+                        <button onclick="selectDifficulty('easy')" class="neon-btn-green w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold py-4 px-6 rounded-2xl transition-all duration-200 transform active:scale-95 border-b-4 border-emerald-800 text-lg flex items-center justify-center">
+                            <span>🟢 Easy</span>
+                        </button>
+                        
+                        <!-- Medium -->
+                        <button onclick="selectDifficulty('medium')" class="neon-btn-amber w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold py-4 px-6 rounded-2xl transition-all duration-200 transform active:scale-95 border-b-4 border-amber-800 text-lg flex items-center justify-center">
+                            <span>🟡 Medium</span>
+                        </button>
+                        
+                        <!-- Hard -->
+                        <button onclick="selectDifficulty('hard')" class="neon-btn-rose w-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold py-4 px-6 rounded-2xl transition-all duration-200 transform active:scale-95 border-b-4 border-rose-800 text-lg flex items-center justify-center">
+                            <span>🔴 Hard</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SCREEN 2: PRE-STAGE ANNOUNCEMENT -->
+                <div id="screen-pre-level" class="hidden space-y-8 py-6 text-center z-10">
+                    <div class="glass-panel rounded-3xl p-6 max-w-xl mx-auto space-y-4 shadow-2xl">
+                        <span class="inline-block bg-indigo-500/40 text-indigo-200 text-xs font-black px-4 py-1 rounded-full uppercase tracking-widest border border-indigo-400/50">
+                            🏆 Stage <span id="pre-stage-num" class="pixel-font text-yellow-300">1</span> / 7
+                        </span>
+                        
+                        <h3 class="text-slate-400 text-xs sm:text-sm font-semibold tracking-wider">
+                            READ CAREFULLY AND LOOK FOR THE <strong class="text-cyan-300">BOLD HINT WORD</strong>:
+                        </h3>
+                        
+                        <!-- Question Preview Box -->
+                        <div id="pre-question-text" class="text-xl sm:text-2xl font-black text-white leading-relaxed py-4 px-3 bg-slate-950/60 rounded-2xl border border-indigo-500/30">
+                            <!-- Filled dynamically -->
+                        </div>
+                        
+                        <p class="text-xs text-indigo-300 flex items-center justify-center gap-1">
+                            💡 <span>Move the boy to the correct word box to escape!</span>
+                        </p>
+                    </div>
+
+                    <!-- Gameplay Start Button -->
+                    <button id="btn-start-stage" onclick="startMazeGameplay()" class="px-16 py-5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-2xl rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.5)] active:scale-95 transition-all duration-150 border-b-6 border-indigo-800 inline-flex items-center gap-3">
+                        ⚡ Ready, GO!
+                    </button>
+                </div>
+
+                <!-- SCREEN 3: ACTIVE GAMEPLAY (Maze view & D-Pad control dock) -->
+                <div id="screen-gameplay" class="hidden flex flex-col md:flex-row items-center justify-center gap-6 py-2">
+                    <!-- Left Panel: Responsive Canvas Grid -->
+                    <div class="flex-1 flex flex-col items-center w-full">
+                        <div class="relative bg-slate-950/80 p-2.5 rounded-3xl border-4 border-slate-700 shadow-[inset_0_4px_20px_rgba(0,0,0,0.8)] w-full max-w-[420px] flex justify-center items-center">
+                            <canvas id="maze-canvas" class="rounded-2xl cursor-pointer bg-slate-900" style="image-rendering: auto;"></canvas>
+                            
+                            <!-- Floater feedback notification -->
+                            <div id="floating-msg" class="absolute pointer-events-none opacity-0 transition-all duration-300 text-3xl font-black"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Shrunk Question Reference & Finger-friendly D-PAD -->
+                    <div class="w-full md:w-80 flex flex-col justify-between gap-4">
+                        <!-- Shrunk question bar -->
+                        <div class="bg-indigo-950/90 border border-indigo-500/40 rounded-2xl p-4 shadow-lg">
+                            <span class="text-xs font-bold text-indigo-400 block mb-1 uppercase tracking-wider">
+                                Question Hint:
+                            </span>
+                            <p id="game-question-text" class="text-md font-bold text-white leading-relaxed">
+                                <!-- Shrunk text -->
+                            </p>
+                        </div>
+
+                        <!-- Touch Control D-PAD (Highly Ergonomic for iPad/iPhone playability) -->
+                        <div class="glass-panel p-4 rounded-2xl shadow-xl text-center flex flex-col items-center">
+                            <span class="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest block mb-3">
+                                📱 TOUCHPAD FOR IPAD/IPHONE
+                            </span>
+                            
+                            <!-- Grid configuration -->
+                            <div class="grid grid-cols-3 gap-2 w-44">
+                                <div></div>
+                                <button id="btn-move-up" class="w-12 h-12 bg-indigo-500 hover:bg-indigo-400 text-white text-2xl font-bold rounded-2xl flex items-center justify-center shadow-lg border-b-4 border-indigo-700 transition-all">⬆️</button>
+                                <div></div>
+                                <button id="btn-move-left" class="w-12 h-12 bg-indigo-500 hover:bg-indigo-400 text-white text-2xl font-bold rounded-2xl flex items-center justify-center shadow-lg border-b-4 border-indigo-700 transition-all">⬅️</button>
+                                <div class="w-12 h-12 flex items-center justify-center text-xl bg-slate-800/80 rounded-full border border-slate-700 font-extrabold text-indigo-300">👦</div>
+                                <button id="btn-move-right" class="w-12 h-12 bg-indigo-500 hover:bg-indigo-400 text-white text-2xl font-bold rounded-2xl flex items-center justify-center shadow-lg border-b-4 border-indigo-700 transition-all">➡️</button>
+                                <div></div>
+                                <button id="btn-move-down" class="w-12 h-12 bg-indigo-500 hover:bg-indigo-400 text-white text-2xl font-bold rounded-2xl flex items-center justify-center shadow-lg border-b-4 border-indigo-700 transition-all">⬇️</button>
+                                <div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN 4: GAME OVER -->
+                <div id="screen-gameover" class="hidden text-center space-y-6 py-8 z-10">
+                    <div class="text-7xl animate-pulse">👾</div>
+                    <h2 class="text-4xl font-black text-rose-500 tracking-wider">
+                        Defeat!
+                    </h2>
+                    <p class="text-slate-300 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+                        Time is up! You successfully passed <span id="completed-stages-fail" class="text-yellow-300 font-black text-lg">0</span> / 7 stages.<br>
+                        Don't give up! S1 Heroes learn from failures!
+                    </p>
+                    <button onclick="backToMenu()" class="px-10 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-lg rounded-2xl shadow-[0_0_20px_rgba(99,102,241,0.4)] active:scale-95 transition border-b-4 border-indigo-800">
+                        🔄 Try Again
+                    </button>
+                </div>
+
+                <!-- SCREEN 5: SUCCESSFUL RUN -->
+                <div id="screen-victory" class="hidden text-center space-y-6 py-8 z-10">
+                    <div class="text-7xl animate-bounce">👑</div>
+                    <h2 class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-emerald-300 to-cyan-300 tracking-widest">
+                        Victory!
+                    </h2>
+                    <p class="text-slate-200 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+                        Outstanding! You solved all 7 grammar mazes in record time!<br>
+                        You have mastered the art of <strong class="text-cyan-300 font-extrabold">Possessive Adjectives</strong>!
+                    </p>
+                    <div class="bg-emerald-500/20 border-2 border-emerald-500/40 rounded-2xl p-4 max-w-xs mx-auto">
+                        <p class="text-emerald-300 font-extrabold">
+                            🏆 Time Left: <span id="victory-time-left" class="pixel-font text-2xl text-white">00:00</span>
+                        </p>
+                    </div>
+                    <button onclick="backToMenu()" class="px-12 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black text-lg rounded-2xl shadow-[0_0_20px_rgba(168,85,247,0.4)] active:scale-95 transition border-b-4 border-indigo-800">
+                        🎉 Play Again
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- S1 Study Sheet Quick Assistance Bar -->
+            <div class="bg-slate-950 text-center py-3.5 text-xs text-slate-400 border-t border-indigo-500/30 flex justify-center items-center gap-4 px-4">
+                <span>⚡ <strong>Quick Helper</strong>: my • your • our • their • his • her • its</span>
+            </div>
         </div>
     </div>
 
-    <!-- 遊戲主畫面 (Game UI) -->
-    <div id="game-ui" style="display: none; width: 100%; height: 100%;">
-        
-        <div id="score-board" class="flex items-center gap-2">
-            進度: <span id="progress" class="text-yellow-300">0</span>/10 | 分數: <span id="score">0</span>
-            <span id="combo-display" class="hidden text-yellow-300 text-sm ml-2 animate-pulse">🔥 Combo!</span>
-        </div>
-        
-        <button onclick="showMenu()" class="absolute top-4 right-4 z-50 text-2xl bg-white/80 rounded-full p-2 shadow backdrop-blur-sm border border-gray-200" title="回首頁">🏠</button>
+    <!-- Web Audio API Synthesizer Helper -->
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
 
-        <div class="hoop-container hoop-left" id="hoop-left">
-            <div class="backboard" id="board-left">選項1</div>
-            <div class="net"></div>
-        </div>
-
-        <div class="hoop-container hoop-right" id="hoop-right">
-            <div class="backboard" id="board-right">選項2</div>
-            <div class="net"></div>
-        </div>
-
-        <div id="feedback-msg">正確！</div>
-        <div class="instruction" id="instruction-text">⬆️ 將籃球明確地滑向左或右 ⬆️</div>
-
-        <div id="sentence-box">
-            <p id="sentence-text"></p>
-        </div>
-
-        <div id="ball"></div>
-    </div>
-</div>
-
-<script>
-    // --- 音效與音樂引擎 (Web Audio API) ---
-    let audioCtx;
-    let audioUnlocked = false;
-
-    // BGM
-    let isBgmPlaying = false;
-    let bgmHasBeenToggled = false;
-    let nextNoteTime = 0;
-    let bgmStep = 0;
-    let bgmTimerID;
-    const lookahead = 25.0; 
-    const scheduleAheadTime = 0.1; 
-
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-    }
-
-    // 8-bit 背景音樂合成器
-    function nextNote() {
-        const secondsPerBeat = 60.0 / 120; 
-        nextNoteTime += 0.25 * secondsPerBeat; 
-        bgmStep++;
-        if (bgmStep === 16) bgmStep = 0; 
-    }
-
-    function scheduleNote(stepNumber, time) {
-        // Bassline
-        const notes = [130.81, 0, 130.81, 0,  155.56, 0, 174.61, 0, 130.81, 0, 130.81, 0,  196.00, 0, 174.61, 0];
-        const freq = notes[stepNumber];
-
-        if (freq > 0) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(freq, time);
-            gain.gain.setValueAtTime(0.04, time); 
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(time);
-            osc.stop(time + 0.1);
-        }
-
-        // Drums
-        if (stepNumber === 0 || stepNumber === 8) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(150, time);
-            osc.frequency.exponentialRampToValueAtTime(0.001, time + 0.1);
-            gain.gain.setValueAtTime(0.1, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(time);
-            osc.stop(time + 0.1);
-        } else if (stepNumber === 4 || stepNumber === 12) {
-            const bufferSize = audioCtx.sampleRate * 0.1;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'highpass';
-            filter.frequency.value = 1000;
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(0.04, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(time);
-        } else if (stepNumber % 2 !== 0) {
-            const bufferSize = audioCtx.sampleRate * 0.05;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'highpass';
-            filter.frequency.value = 5000;
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(0.015, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(time);
-        }
-    }
-
-    function scheduler() {
-        while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
-            scheduleNote(bgmStep, nextNoteTime);
-            nextNote();
-        }
-        bgmTimerID = setTimeout(scheduler, lookahead);
-    }
-
-    function toggleBGM() {
-        initAudio();
-        const btn = document.getElementById('bgm-btn');
-        bgmHasBeenToggled = true; 
-
-        if (isBgmPlaying) {
-            clearTimeout(bgmTimerID);
-            isBgmPlaying = false;
-            btn.innerHTML = '🔈 節奏: 關';
-            btn.classList.replace('bg-indigo-500', 'bg-gray-400');
-        } else {
-            nextNoteTime = audioCtx.currentTime + 0.05; 
-            scheduler();
-            isBgmPlaying = true;
-            btn.innerHTML = '🔊 節奏: 開';
-            btn.classList.replace('bg-gray-400', 'bg-indigo-500');
-        }
-    }
-
-    // 音效 (SFX)
-    function playSound(type) {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-
-        if (type === 'click') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.frequency.setValueAtTime(600, now);
-            osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.1);
-        } else if (type === 'victory') {
-            // 勝利音效 (琶音)
-            const notes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
-            notes.forEach((freq, i) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, now + i * 0.15);
-                gain.gain.setValueAtTime(0, now + i * 0.15);
-                gain.gain.linearRampToValueAtTime(0.3, now + i * 0.15 + 0.05);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.4);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.4);
-            });
-        } else if (type === 'combo') {
-            const frequencies = [523.25, 659.25, 783.99, 1046.50];
-            frequencies.forEach((freq, index) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(freq, now + index * 0.1);
-                gain.gain.setValueAtTime(0, now + index * 0.1);
-                gain.gain.linearRampToValueAtTime(0.2, now + index * 0.1 + 0.05);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.2);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(now + index * 0.1); osc.stop(now + index * 0.1 + 0.2);
-            });
-        } else if (type === 'aww') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
-            gain.gain.setValueAtTime(0.4, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.5);
-        } else if (type === 'shoot') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.frequency.setValueAtTime(400, now);
-            osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
-            gain.gain.setValueAtTime(0.5, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.3);
-        } else if (type === 'swish') {
-            const bufferSize = audioCtx.sampleRate * 0.3;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass'; filter.frequency.value = 1200;
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(1, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-            noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-            noise.start(now);
-        } else if (type === 'bounce') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(150, now);
-            osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
-            gain.gain.setValueAtTime(0.8, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.2);
-        } else if (type === 'weak') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(50, now + 0.4);
-            gain.gain.setValueAtTime(0.5, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.4);
-        } else if (type === 'clap') {
-            for (let i = 0; i < 30; i++) {
-                const delay = Math.random() * 0.8; 
-                const clapTime = now + delay;
-                const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
-                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let j = 0; j < bufferSize; j++) data[j] = Math.random() * 2 - 1;
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'bandpass'; filter.frequency.value = 1000 + Math.random() * 500; 
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(0, clapTime);
-                gain.gain.linearRampToValueAtTime(0.4, clapTime + 0.01);
-                gain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.05);
-                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-                noise.start(clapTime);
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
             }
         }
-    }
 
-    // --- 題庫設定 ---
-    const simpleQuestions = [
-        { text: 'I <b class="text-blue-600 text-xl">dislike</b> ________ (eat) spicy food.', gerund: 'eating', inf: 'to eat', type: 'gerund', rule: 'dislike + -ing' },
-        { text: 'The children <b class="text-blue-600 text-xl">enjoy</b> ________ (play) English games.', gerund: 'playing', inf: 'to play', type: 'gerund', rule: 'enjoy + -ing' },
-        { text: '<b class="text-blue-600 text-xl">Stop</b> ________ (talk) in class.', gerund: 'talking', inf: 'to talk', type: 'gerund', rule: 'stop + -ing' },
-        { text: 'I <b class="text-blue-600 text-xl">practise</b> ________ (dance) every day.', gerund: 'dancing', inf: 'to dance', type: 'gerund', rule: 'practise + -ing' },
-        { text: '<b class="text-blue-600 text-xl">Keep</b> ________ (try) and you will improve!', gerund: 'trying', inf: 'to try', type: 'gerund', rule: 'keep + -ing' },
-        { text: 'Sarah <b class="text-blue-600 text-xl">forgot</b> ________ (do) her homework.', gerund: 'doing', inf: 'to do', type: 'infinitive', rule: 'forget + to Verb' },
-        { text: 'I <b class="text-blue-600 text-xl">learned</b> ________ (play) the violin.', gerund: 'playing', inf: 'to play', type: 'infinitive', rule: 'learn + to Verb' },
-        { text: 'We <b class="text-blue-600 text-xl">need</b> ________ (drink) lots of water.', gerund: 'drinking', inf: 'to drink', type: 'infinitive', rule: 'need + to Verb' },
-        { text: '<b class="text-blue-600 text-xl">Remember</b> ________ (take) an umbrella.', gerund: 'taking', inf: 'to take', type: 'infinitive', rule: 'remember + to Verb' },
-        { text: 'I <b class="text-blue-600 text-xl">want</b> ________ (travel) to different places.', gerund: 'travelling', inf: 'to travel', type: 'infinitive', rule: 'want + to Verb' }
-    ];
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
 
-    const hardQuestions = [
-        { text: 'The children <b class="text-blue-600 text-xl">enjoyed</b> ________ (feed) the animals at the zoo.', gerund: 'feeding', inf: 'to feed', type: 'gerund', rule: 'enjoy + -ing' },
-        { text: 'Some students <b class="text-blue-600 text-xl">keep</b> ________ (talk) in class.', gerund: 'talking', inf: 'to talk', type: 'gerund', rule: 'keep + -ing' },
-        { text: 'Sally is <b class="text-blue-600 text-xl">good at</b> ________ (play) volleyball.', gerund: 'playing', inf: 'to play', type: 'gerund', rule: '介詞 (at) + -ing' },
-        { text: 'Ted is <b class="text-blue-600 text-xl">excited about</b> ________ (see) his puppy.', gerund: 'seeing', inf: 'to see', type: 'gerund', rule: '介詞 (about) + -ing' },
-        { text: 'I really don\'t <b class="text-blue-600 text-xl">want</b> ________ (repeat) Form 1.', gerund: 'repeating', inf: 'to repeat', type: 'infinitive', rule: 'want + to Verb' },
-        { text: 'He <b class="text-blue-600 text-xl">learnt</b> ________ (swim) when he was 4.', gerund: 'swimming', inf: 'to swim', type: 'infinitive', rule: 'learn + to Verb' },
-        { text: '<b class="text-blue-600 text-xl">Remember</b> ________ (go) with someone.', gerund: 'going', inf: 'to go', type: 'infinitive', rule: 'remember + to Verb' }
-    ];
+            const now = audioCtx.currentTime;
+            switch(type) {
+                case 'move': // Quiet chiptune move popping
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(350, now);
+                        osc.frequency.exponentialRampToValueAtTime(700, now + 0.08);
+                        
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                        
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.09);
+                    }
+                    break;
+                case 'tick': // Low crisp timer click
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(800, now);
+                        gain.gain.setValueAtTime(0.04, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.05);
+                    }
+                    break;
+                case 'hurry_tick': // Heartbeat Synth Bass drums combined with high alarm tick
+                    {
+                        const oscTick = audioCtx.createOscillator();
+                        const gainTick = audioCtx.createGain();
+                        oscTick.type = 'sine';
+                        oscTick.frequency.setValueAtTime(1400, now);
+                        gainTick.gain.setValueAtTime(0.1, now);
+                        gainTick.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                        oscTick.connect(gainTick);
+                        gainTick.connect(audioCtx.destination);
+                        oscTick.start(now);
+                        oscTick.stop(now + 0.05);
 
-    let activeQuestions = []; 
-    let currentQuestion = {};
-    let currentCorrectSide = ''; 
-    
-    // 遊戲狀態追蹤
-    let score = 0;
-    let comboCount = 0; 
-    let correctCount = 0;
-    const TARGET_CORRECT = 10;
-    let learnedRules = new Map(); // 記錄學習到的規則與對應字詞
+                        const oscDrum = audioCtx.createOscillator();
+                        const gainDrum = audioCtx.createGain();
+                        oscDrum.type = 'sine';
+                        oscDrum.frequency.setValueAtTime(75, now);
+                        oscDrum.frequency.exponentialRampToValueAtTime(0.01, now + 0.2);
+                        gainDrum.gain.setValueAtTime(0.4, now);
+                        gainDrum.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                        oscDrum.connect(gainDrum);
+                        gainDrum.connect(audioCtx.destination);
+                        oscDrum.start(now);
+                        oscDrum.stop(now + 0.21);
+                    }
+                    break;
+                case 'correct': // Shimmering rising arpeggios
+                    {
+                        const chimes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; 
+                        chimes.forEach((f, i) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            const filter = audioCtx.createBiquadFilter();
+                            
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(f, now + i * 0.06);
+                            
+                            filter.type = 'highpass';
+                            filter.frequency.value = 400;
 
-    let isAnimating = false;
+                            gain.gain.setValueAtTime(0.12, now + i * 0.06);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+                            
+                            osc.connect(filter);
+                            filter.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            
+                            osc.start(now + i * 0.06);
+                            osc.stop(now + i * 0.06 + 0.3);
+                        });
+                    }
+                    break;
+                case 'wrong': // Loud warning low slide frequency sweep
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(320, now);
+                        osc.frequency.linearRampToValueAtTime(60, now + 0.4);
+                        
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                        
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.46);
+                    }
+                    break;
+                case 'vibrate_alert': // Specific alert sound trigger during 30s shakes
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.setValueAtTime(440, now + 0.1);
+                        osc.frequency.setValueAtTime(220, now + 0.2);
+                        
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.35);
+                    }
+                    break;
+                case 'victory': // Upbeat retro fanfare triumph track
+                    {
+                        const melody = [
+                            {note: 523.25, time: 0},     
+                            {note: 587.33, time: 0.12},  
+                            {note: 659.25, time: 0.24},  
+                            {note: 783.99, time: 0.36},  
+                            {note: 659.25, time: 0.48},  
+                            {note: 783.99, time: 0.60},  
+                            {note: 1046.50, time: 0.72}  
+                        ];
+                        melody.forEach((val) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'square';
+                            osc.frequency.setValueAtTime(val.note, now + val.time);
+                            gain.gain.setValueAtTime(0.08, now + val.time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + val.time + 0.35);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(now + val.time);
+                            osc.stop(now + val.time + 0.4);
+                        });
+                    }
+                    break;
+                case 'defeat': // Descending pitch loss slide
+                    {
+                        const melody = [
+                            {note: 392.00, time: 0},     
+                            {note: 349.23, time: 0.15},  
+                            {note: 311.13, time: 0.30},  
+                            {note: 246.94, time: 0.45}   
+                        ];
+                        melody.forEach((val) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(val.note, now + val.time);
+                            gain.gain.setValueAtTime(0.15, now + val.time);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + val.time + 0.5);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(now + val.time);
+                            osc.stop(now + val.time + 0.55);
+                        });
+                    }
+                    break;
+            }
+        }
+    </script>
 
-    const ball = document.getElementById('ball');
-    const scoreDisplay = document.getElementById('score');
-    const progressDisplay = document.getElementById('progress');
-    const comboDisplay = document.getElementById('combo-display'); 
-    const feedbackMsg = document.getElementById('feedback-msg');
-    const boardLeft = document.getElementById('board-left');
-    const boardRight = document.getElementById('board-right');
-    const sentenceText = document.getElementById('sentence-text');
-    const instructionText = document.getElementById('instruction-text');
-    
-    const gameContainer = document.getElementById('game-container');
-    const startScreen = document.getElementById('start-screen');
-    const gameUI = document.getElementById('game-ui');
-    const resultScreen = document.getElementById('result-screen');
+    <!-- Game Core Logic -->
+    <script>
+        // S1 Level Database mapping
+        const easyQuestions = [
+            { q: "Look at that cute <strong>puppy</strong>! _________ tail is wagging happily.", ans: "its", distractors: ["my", "your", "our", "their", "his", "her"] },
+            { q: "<strong>We</strong> love playing basketball. _________ school team won the champion yesterday.", ans: "our", distractors: ["my", "your", "their", "his", "her", "its"] },
+            { q: "<strong>I</strong> love reading storybooks. _________ favourite book is Harry Potter.", ans: "my", distractors: ["your", "our", "their", "his", "her", "its"] },
+            { q: "<strong>You</strong> look very tired today. You should go back to _________ bedroom and rest.", ans: "your", distractors: ["my", "our", "their", "his", "her", "its"] },
+            { q: "<strong>Tom</strong> is a very helpful boy. He always shares _________ snacks with classmates.", ans: "his", distractors: ["her", "its", "their", "my", "your", "our"] },
+            { q: "<strong>Mary</strong> is preparing for a music show. _________ hobby is playing the piano.", ans: "her", distractors: ["his", "their", "its", "my", "your", "our"] },
+            { q: "<strong>Peter and Sam</strong> are brothers. _________ parents are both English teachers.", ans: "their", distractors: ["our", "your", "his", "her", "my", "its"] }
+        ];
 
-    const ballInitialBottom = "5%";
-    const ballInitialLeft = "50%";
+        const mediumQuestions = [
+            { q: "Hey <strong>class</strong>! Close _________ textbooks now. It is time for your dictation.", ans: "your", distractors: ["my", "our", "their", "his", "her", "its"] },
+            { q: "The <strong>policeman</strong> is running very fast. He wants to catch the thief and get _________ gun back.", ans: "his", distractors: ["her", "its", "their", "my", "your", "our"] },
+            { q: "<strong>My brother and I</strong> bought a gift for Mum. _________ mother will be very happy.", ans: "our", distractors: ["their", "your", "his", "her", "my", "its"] },
+            { q: "Look at those <strong>birds</strong> in the tree! _________ singing sounds beautiful.", ans: "their", distractors: ["our", "your", "his", "her", "its", "my"] },
+            { q: "<strong>Miss Wong</strong> is angry today because many students forgot to hand in _________ homework.", ans: "her", distractors: ["his", "their", "its", "my", "your", "our"] },
+            { q: "The old <strong>school building</strong> looks beautiful. _________ walls are covered with green plants.", ans: "its", distractors: ["my", "your", "his", "her", "their", "our"] },
+            { q: "Please don't look at <strong>me</strong>! I am hiding _________ face because I am shy.", ans: "my", distractors: ["your", "our", "their", "his", "her", "its"] },
+            { q: "<strong>Princess Elsa</strong> lives in an ice palace. _________ magic power can freeze everything.", ans: "her", distractors: ["his", "its", "their", "my", "your", "our"] },
+            { q: "The <strong>robot</strong> is moving around the room. _________ eyes can flash with bright blue lights.", ans: "its", distractors: ["my", "your", "his", "her", "their", "our"] },
+            { q: "<strong>Sally and I</strong> are in the same English group. _________ project is about school life.", ans: "our", distractors: ["their", "your", "my", "his", "her", "its"] }
+        ];
 
-    // --- 遊戲流程控制 ---
-    function startGame(level) {
-        initAudio(); 
-        playSound('click'); 
+        const hardQuestions = [
+            { q: "Can you lend me a pen? <strong>I</strong> cannot find _________ pencil case anywhere.", ans: "my", distractors: ["your", "our", "their", "his", "her", "its"] },
+            { q: "The <strong>laptop</strong> is not working because _________ battery is completely flat.", ans: "its", distractors: ["my", "your", "our", "their", "his", "her"] },
+            { q: "Don't worry about the mess! This is _________ classroom, so <strong>let's</strong> clean it up together.", ans: "our", distractors: ["their", "your", "his", "her", "my", "its"] },
+            { q: "My <strong>parents</strong> are busy today. _________ company is having a big meeting.", ans: "their", distractors: ["our", "your", "his", "her", "its", "my"] },
+            { q: "The little <strong>girl</strong> is crying because she lost _________ way in the shopping mall.", ans: "her", distractors: ["his", "its", "their", "my", "your", "our"] },
+            { q: "Welcome to Hong Kong, <strong>Mr. Smith</strong>! Is this _________ first time visiting Asia?", ans: "your", distractors: ["my", "our", "their", "his", "her", "its"] },
+            { q: "Excuse me, you are sitting on my seat! <strong>I</strong> left _________ jacket here just now.", ans: "my", distractors: ["your", "our", "their", "his", "her", "its"] },
+            { q: "<strong>Uncle John</strong> loves gardening. _________ garden is full of beautiful red roses.", ans: "his", distractors: ["her", "its", "their", "my", "your", "our"] },
+            { q: "Happy birthday, <strong>David</strong>! Here is _________ present from all of us.", ans: "your", distractors: ["my", "our", "their", "his", "her", "its"] },
+            { q: "Look at those <strong>firemen</strong>! _________ uniforms are very cool.", ans: "their", distractors: ["our", "your", "his", "her", "its", "my"] }
+        ];
+
+        const allPossessives = ["my", "your", "our", "their", "his", "her", "its"];
+
+        // State variables
+        let difficulty = 'easy'; 
+        let currentStageIndex = 1; 
+        let selectedQuestions = []; 
+        let currentQuestion = null; 
+        let timeLeft = 120; 
+        let initialTimeLimit = 120; // Used to track 30-second interval checkpoints
+        let gameTimerInterval = null;
         
-        if (!isBgmPlaying && !bgmHasBeenToggled) {
-            toggleBGM();
+        // Maze variables
+        let mazeSize = 6; 
+        let maze = []; 
+        let player = { x: 0, y: 0 };
+        let exits = []; 
+        let correctExit = null;
+        let floatOffset = 0; 
+        let floatDirection = 1;
+
+        const canvas = document.getElementById('maze-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Tactile touch triggers mapped for S1 device playability
+        function initDpadButtons() {
+            const buttons = [
+                { id: 'btn-move-up', dir: 'up' },
+                { id: 'btn-move-down', dir: 'down' },
+                { id: 'btn-move-left', dir: 'left' },
+                { id: 'btn-move-right', dir: 'right' }
+            ];
+            buttons.forEach(b => {
+                const el = document.getElementById(b.id);
+                el.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    el.classList.add('dpad-active');
+                    movePlayer(b.dir);
+                }, { passive: false });
+
+                el.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    el.classList.remove('dpad-active');
+                }, { passive: false });
+
+                // Cursor triggers
+                el.addEventListener('mousedown', (e) => {
+                    el.classList.add('dpad-active');
+                    movePlayer(b.dir);
+                });
+                el.addEventListener('mouseup', () => {
+                    el.classList.remove('dpad-active');
+                });
+                el.addEventListener('mouseleave', () => {
+                    el.classList.remove('dpad-active');
+                });
+            });
         }
 
-        startScreen.style.display = 'none';
-        resultScreen.style.display = 'none';
-        gameUI.style.display = 'block';
-        
-        activeQuestions = level === 'simple' ? [...simpleQuestions] : [...hardQuestions];
-        
-        // 重置狀態
-        score = 0;
-        correctCount = 0;
-        comboCount = 0;
-        learnedRules.clear();
-        
-        scoreDisplay.innerText = score;
-        progressDisplay.innerText = correctCount;
-        instructionText.style.display = 'block';
-        comboDisplay.classList.add('hidden');
-        
-        if (!audioUnlocked && 'speechSynthesis' in window) {
-            const silentUtterance = new SpeechSynthesisUtterance('');
-            silentUtterance.volume = 0;
-            window.speechSynthesis.speak(silentUtterance);
-            audioUnlocked = true;
-        }
-        
-        loadNewQuestion();
-    }
-
-    function showMenu() {
-        initAudio();
-        playSound('click'); 
-        
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel(); 
-        }
-        
-        startScreen.style.display = 'flex';
-        gameUI.style.display = 'none';
-        resultScreen.style.display = 'none';
-        isAnimating = false;
-        
-        ball.className = '';
-        ball.style.transform = `translateX(-50%) scale(1)`;
-        ball.style.bottom = ballInitialBottom;
-        ball.style.left = ballInitialLeft;
-    }
-
-    function showResult() {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        
-        gameUI.style.display = 'none';
-        resultScreen.style.display = 'flex';
-        playSound('victory');
-        
-        document.getElementById('final-score').innerText = score;
-        
-        // 渲染學習列表
-        const listContainer = document.getElementById('learned-list');
-        listContainer.innerHTML = '';
-        
-        learnedRules.forEach((typeInfo, rule) => {
-            const li = document.createElement('li');
-            const typeLabel = typeInfo === 'gerund' 
-                ? '<span class="text-green-600 font-bold ml-1">(接 -ing)</span>' 
-                : '<span class="text-orange-600 font-bold ml-1">(接 to V)</span>';
-            
-            li.innerHTML = `掌握了 <b>${rule}</b> 的用法 ${typeLabel}`;
-            listContainer.appendChild(li);
+        window.addEventListener('DOMContentLoaded', () => {
+            initDpadButtons();
+            // Floats the 👦 sprite seamlessly
+            setInterval(() => {
+                floatOffset += 0.1 * floatDirection;
+                if (Math.abs(floatOffset) > 1.2) {
+                    floatDirection *= -1;
+                }
+                if (!document.getElementById('screen-gameplay').classList.contains('hidden')) {
+                    drawMaze();
+                }
+            }, 50);
         });
-    }
 
-    function loadNewQuestion() {
-        const randomIndex = Math.floor(Math.random() * activeQuestions.length);
-        currentQuestion = activeQuestions[randomIndex];
-        
-        boardLeft.innerText = currentQuestion.gerund;
-        boardRight.innerText = currentQuestion.inf;
-        
-        currentCorrectSide = currentQuestion.type === 'gerund' ? 'left' : 'right';
-        sentenceText.innerHTML = currentQuestion.text;
-
-        ball.className = '';
-        ball.style.transform = `translateX(-50%) scale(1)`;
-        ball.style.bottom = ballInitialBottom;
-        ball.style.left = ballInitialLeft;
-        isAnimating = false;
-    }
-
-    function showFeedback(isCorrect, shotDirection) {
-        feedbackMsg.classList.remove('show-feedback');
-        void feedbackMsg.offsetWidth; 
-
-        if (shotDirection === 'weak' || shotDirection === 'miss') {
-            const msg = shotDirection === 'weak' ? "力度太輕！" : "Missed!";
-            feedbackMsg.innerHTML = `💨 ${msg}<br><span class='text-lg text-orange-600'>請用力向左或右滑動！</span>`;
-            feedbackMsg.style.color = "#f97316"; 
-            gameContainer.classList.add('shake-screen');
-            setTimeout(() => gameContainer.classList.remove('shake-screen'), 500);
-        } else if (isCorrect) {
-            correctCount++;
-            progressDisplay.innerText = correctCount;
+        // Setup page transitions & set countdown lengths
+        function selectDifficulty(diff) {
+            difficulty = diff;
+            initAudio(); 
             
-            // 記錄學到的規則
-            learnedRules.set(currentQuestion.rule, currentQuestion.type);
-
-            comboCount++; 
-            let comboText = "";
-            if (comboCount >= 2) {
-                comboDisplay.classList.remove('hidden');
-                comboDisplay.innerText = `🔥 ${comboCount} Combo!`;
-                playSound('combo'); 
-                score += 5 * comboCount; 
-                comboText = `<br><span class='text-sm text-yellow-500'>連擊加分 +${5 * comboCount}</span>`;
-            } else {
-                comboDisplay.classList.add('hidden');
+            if (difficulty === 'easy') {
+                mazeSize = 6;
+                timeLeft = 150; 
+                selectedQuestions = shuffleArray([...easyQuestions]);
+            } else if (difficulty === 'medium') {
+                mazeSize = 8;
+                timeLeft = 210; 
+                selectedQuestions = shuffleArray([...mediumQuestions]).slice(0, 7);
+            } else if (difficulty === 'hard') {
+                mazeSize = 10;
+                timeLeft = 240; 
+                selectedQuestions = shuffleArray([...hardQuestions]).slice(0, 7);
             }
 
-            feedbackMsg.innerHTML = `🌟 Swish! 🌟${comboText}<br><span class='text-lg text-blue-800 mt-2 block'>🔊 聆聽讀音...</span>`;
-            feedbackMsg.style.color = "#22c55e"; 
-            score += 10;
-            scoreDisplay.innerText = score;
+            initialTimeLimit = timeLeft; // Track start time for 30s shakes
+            currentStageIndex = 1;
+            showPreLevelScreen();
+        }
+
+        function showPreLevelScreen() {
+            currentQuestion = selectedQuestions[currentStageIndex - 1];
             
-            const targetBoard = shotDirection === 'left' ? boardLeft : boardRight;
-            targetBoard.classList.add('correct-flash');
-            setTimeout(() => targetBoard.classList.remove('correct-flash'), 500);
-        } else {
-            comboCount = 0; 
-            comboDisplay.classList.add('hidden');
-            playSound('aww'); 
-
-            feedbackMsg.innerHTML = `❌ 錯誤<br><span class="text-lg text-gray-700">記住: ${currentQuestion.rule}</span>`;
-            feedbackMsg.style.color = "#ef4444"; 
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+            document.getElementById('game-status').classList.add('hidden');
             
-            const targetBoard = shotDirection === 'left' ? boardLeft : boardRight;
-            targetBoard.classList.add('wrong-flash');
-            setTimeout(() => targetBoard.classList.remove('wrong-flash'), 500);
+            document.getElementById('screen-pre-level').classList.remove('hidden');
+
+            document.getElementById('pre-stage-num').innerText = currentStageIndex;
+            document.getElementById('pre-question-text').innerHTML = formatQuestionText(currentQuestion.q);
+
+            updateTimerUI();
+            updateStarsUI();
         }
 
-        feedbackMsg.classList.add('show-feedback');
-    }
-
-    function shootBall(direction, isWeak = false) {
-        if (isAnimating) return;
-        isAnimating = true;
-        
-        if(score > 0 || direction) {
-            instructionText.style.display = 'none';
+        function formatQuestionText(text) {
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         }
 
-        ball.classList.add('animating');
-        playSound('shoot'); 
+        function startMazeGameplay() {
+            initAudio();
+            document.getElementById('screen-pre-level').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.remove('hidden');
+            document.getElementById('game-status').classList.remove('hidden');
 
-        const containerRect = gameContainer.getBoundingClientRect();
-        
-        let moveX = 0;
-        if (direction === 'left') {
-            moveX = -containerRect.width * 0.25; 
-        } else if (direction === 'right') {
-            moveX = containerRect.width * 0.25; 
+            document.getElementById('game-question-text').innerHTML = formatQuestionText(currentQuestion.q);
+
+            generateMaze();
+            
+            if (!gameTimerInterval) {
+                gameTimerInterval = setInterval(updateTimer, 1000);
+            }
+
+            resizeCanvas();
+            drawMaze();
         }
 
-        if (isWeak) {
-            const moveY = -containerRect.height * 0.35; 
-            moveX = moveX * 0.6; 
-            ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.7)`;
-            showFeedback(false, 'weak');
+        // --- Maze Generation Grid Core (DFS algorithm) ---
+        class Cell {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.visited = false;
+                this.walls = [true, true, true, true]; 
+            }
+        }
+
+        function generateMaze() {
+            const answerCount = (difficulty === 'easy') ? 3 : (difficulty === 'medium') ? 5 : 7;
+            let success = false;
+
+            while (!success) {
+                maze = [];
+                for (let x = 0; x < mazeSize; x++) {
+                    maze[x] = [];
+                    for (let y = 0; y < mazeSize; y++) {
+                        maze[x][y] = new Cell(x, y);
+                    }
+                }
+
+                let stack = [];
+                let current = maze[0][0];
+                current.visited = true;
+                stack.push(current);
+
+                while (stack.length > 0) {
+                    let neighbors = getUnvisitedNeighbors(current);
+                    if (neighbors.length > 0) {
+                        let next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                        next.visited = true;
+                        stack.push(next);
+                        
+                        removeWall(current, next);
+                        current = next;
+                    } else {
+                        current = stack.pop();
+                    }
+                }
+
+                // Isolate leafy dead ends (exclusively 3 walls intact)
+                let deadEnds = [];
+                for (let x = 0; x < mazeSize; x++) {
+                    for (let y = 0; y < mazeSize; y++) {
+                        if (x === 0 && y === 0) continue; 
+                        let wallCount = maze[x][y].walls.filter(w => w).length;
+                        if (wallCount === 3) {
+                            deadEnds.push({ x, y });
+                        }
+                    }
+                }
+
+                if (deadEnds.length >= answerCount) {
+                    success = true;
+                    placeAnswersInDeadEnds(deadEnds, answerCount);
+                }
+            }
+
+            player.x = 0;
+            player.y = 0;
+        }
+
+        function getUnvisitedNeighbors(cell) {
+            let x = cell.x;
+            let y = cell.y;
+            let neighbors = [];
+
+            if (y > 0 && !maze[x][y-1].visited) neighbors.push(maze[x][y-1]);
+            if (x < mazeSize - 1 && !maze[x+1][y].visited) neighbors.push(maze[x+1][y]);
+            if (y < mazeSize - 1 && !maze[x][y+1].visited) neighbors.push(maze[x][y+1]);
+            if (x > 0 && !maze[x-1][y].visited) neighbors.push(maze[x-1][y]);
+
+            return neighbors;
+        }
+
+        function removeWall(cellA, cellB) {
+            let dx = cellA.x - cellB.x;
+            let dy = cellA.y - cellB.y;
+
+            if (dx === 1) { 
+                cellA.walls[3] = false;
+                cellB.walls[1] = false;
+            } else if (dx === -1) { 
+                cellA.walls[1] = false;
+                cellB.walls[3] = false;
+            } else if (dy === 1) { 
+                cellA.walls[0] = false;
+                cellB.walls[2] = false;
+            } else if (dy === -1) { 
+                cellA.walls[2] = false;
+                cellB.walls[0] = false;
+            }
+        }
+
+        function placeAnswersInDeadEnds(deadEnds, answerCount) {
+            exits = [];
+            shuffleArray(deadEnds);
+
+            const correctAnswer = currentQuestion.ans;
+            const shuffledDistractors = shuffleArray([...currentQuestion.distractors]);
+
+            let selectedOptions = [correctAnswer];
+            for (let i = 0; i < answerCount - 1; i++) {
+                if (shuffledDistractors[i]) {
+                    selectedOptions.push(shuffledDistractors[i]);
+                } else {
+                    const extra = allPossessives.filter(p => !selectedOptions.includes(p));
+                    selectedOptions.push(extra[0]);
+                }
+            }
+
+            shuffleArray(selectedOptions);
+
+            for (let i = 0; i < answerCount; i++) {
+                exits.push({
+                    x: deadEnds[i].x,
+                    y: deadEnds[i].y,
+                    value: selectedOptions[i]
+                });
+                if (selectedOptions[i] === correctAnswer) {
+                    correctExit = exits[exits.length - 1];
+                }
+            }
+        }
+
+        // --- Render Canvas Graphics ---
+        function resizeCanvas() {
+            const parentWidth = canvas.parentNode.clientWidth;
+            const size = Math.min(parentWidth - 16, 400); 
+            canvas.width = size;
+            canvas.height = size;
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('screen-gameplay').classList.contains('hidden')) {
+                resizeCanvas();
+                drawMaze();
+            }
+        });
+
+        function drawMaze() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cellSize = canvas.width / mazeSize;
+
+            // Draw Paths & Grid Lines
+            for (let x = 0; x < mazeSize; x++) {
+                for (let y = 0; y < mazeSize; y++) {
+                    const cx = x * cellSize;
+                    const cy = y * cellSize;
+
+                    ctx.fillStyle = "#1e293b"; 
+                    ctx.fillRect(cx, cy, cellSize, cellSize);
+
+                    // Inner slate texture layout
+                    ctx.fillStyle = "#334155";
+                    ctx.fillRect(cx + 4, cy + 4, cellSize - 8, cellSize - 8);
+
+                    // Core walls
+                    ctx.strokeStyle = "#6366f1"; 
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+
+                    const walls = maze[x][y].walls;
+                    ctx.beginPath();
+                    if (walls[0]) { 
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx + cellSize, cy);
+                    }
+                    if (walls[1]) { 
+                        ctx.moveTo(cx + cellSize, cy);
+                        ctx.lineTo(cx + cellSize, cy + cellSize);
+                    }
+                    if (walls[2]) { 
+                        ctx.moveTo(cx, cy + cellSize);
+                        ctx.lineTo(cx + cellSize, cy + cellSize);
+                    }
+                    if (walls[3]) { 
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx, cy + cellSize);
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            // Draw Exits
+            exits.forEach(exit => {
+                const ex = exit.x * cellSize;
+                const ey = exit.y * cellSize;
+
+                ctx.fillStyle = "rgba(30, 27, 75, 0.9)"; 
+                
+                // Color guides only permitted inside easy mode
+                if (difficulty === 'easy') {
+                    ctx.strokeStyle = exit.value === currentQuestion.ans ? "#10b981" : "#f43f5e";
+                } else {
+                    ctx.strokeStyle = "#818cf8"; 
+                }
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.roundRect(ex + 6, ey + 6, cellSize - 12, cellSize - 12, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+                ctx.fillRect(ex + 10, ey + 10, cellSize - 20, cellSize - 20);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `bold ${Math.max(13, cellSize * 0.23)}px 'Fredoka One', sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(exit.value, ex + cellSize / 2, ey + cellSize / 2);
+            });
+
+            // Draw Magic portal starting line
+            ctx.fillStyle = "rgba(6, 182, 212, 0.15)"; 
+            ctx.fillRect(6, 6, cellSize - 12, cellSize - 12);
+            ctx.font = `${cellSize * 0.4}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🚩", cellSize / 2, cellSize / 2);
+
+            // Draw bouncy boy avatar
+            const px = player.x * cellSize + cellSize / 2;
+            const py = player.y * cellSize + cellSize / 2 + floatOffset;
+            
+            ctx.font = `${cellSize * 0.65}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("👦", px, py);
+        }
+
+        // --- Player Controls & Input ---
+        function movePlayer(dir) {
+            let x = player.x;
+            let y = player.y;
+            let walls = maze[x][y].walls;
+            let moved = false;
+
+            switch(dir) {
+                case 'up':
+                    if (!walls[0] && y > 0) { player.y--; moved = true; }
+                    break;
+                case 'right':
+                    if (!walls[1] && x < mazeSize - 1) { player.x++; moved = true; }
+                    break;
+                case 'down':
+                    if (!walls[2] && y < mazeSize - 1) { player.y++; moved = true; }
+                    break;
+                case 'left':
+                    if (!walls[3] && x > 0) { player.x--; moved = true; }
+                    break;
+            }
+
+            if (moved) {
+                playSound('move');
+                drawMaze();
+                checkCollision();
+            }
+        }
+
+        // Physical Keyboard Support
+        window.addEventListener('keydown', (e) => {
+            if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault();
+            }
+
+            if (document.getElementById('screen-gameplay').classList.contains('hidden')) return;
+
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    movePlayer('up');
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    movePlayer('right');
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    movePlayer('down');
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    movePlayer('left');
+                    break;
+            }
+        });
+
+        // Swipe gestures adapted for comfortable S1 iPad/iPhone layouts
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+            e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const dx = touchEndX - touchStartX;
+            const dy = touchEndY - touchStartY;
+
+            if (Math.abs(dx) > 35 || Math.abs(dy) > 35) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > 0) movePlayer('right');
+                    else movePlayer('left');
+                } else {
+                    if (dy > 0) movePlayer('down');
+                    else movePlayer('up');
+                }
+            }
+            e.preventDefault();
+        }, { passive: false });
+
+        // --- Collision Check (Checking answer) ---
+        function checkCollision() {
+            const landedExit = exits.find(exit => exit.x === player.x && exit.y === player.y);
+            
+            if (landedExit) {
+                if (landedExit.value === currentQuestion.ans) {
+                    handleCorrectAnswer();
+                } else {
+                    handleWrongAnswer(landedExit);
+                }
+            }
+        }
+
+        function handleCorrectAnswer() {
+            playSound('correct');
+            showFloatingMessage("Correct! 🎉", "text-emerald-400");
+
+            currentStageIndex++;
+            updateStarsUI();
+
+            if (currentStageIndex > 7) {
+                triggerVictory();
+            } else {
+                setTimeout(() => {
+                    showPreLevelScreen();
+                }, 800);
+            }
+        }
+
+        function handleWrongAnswer(exit) {
+            playSound('wrong');
+            
+            // Red warning flash container trigger
+            const frame = document.getElementById('game-frame');
+            frame.classList.add('shake-effect', 'flash-red-effect');
+            setTimeout(() => {
+                frame.classList.remove('shake-effect', 'flash-red-effect');
+            }, 350);
+
+            // Deduct 10 seconds penalty
+            timeLeft = Math.max(0, timeLeft - 10);
+            showFloatingMessage("-10 Seconds! ❌", "text-rose-500");
+            updateTimerUI();
+
+            // Send player back to start
+            player.x = 0;
+            player.y = 0;
+            drawMaze();
+        }
+
+        function showFloatingMessage(text, colorClass) {
+            const msgEl = document.getElementById('floating-msg');
+            msgEl.innerText = text;
+            msgEl.className = `absolute pointer-events-none text-3xl font-black transition-all duration-500 transform ${colorClass}`;
+            
+            msgEl.style.top = '40%';
+            msgEl.style.opacity = '1';
+            msgEl.style.transform = 'translateY(-20px) scale(1.15)';
 
             setTimeout(() => {
-                playSound('weak'); 
-                ball.classList.remove('animating');
-                ball.classList.add('bouncing-back');
-                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 250}px) scale(0.8) rotate(90deg)`;
-                
-                setTimeout(() => {
-                    ball.classList.remove('bouncing-back');
-                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
-                    isAnimating = false; 
-                }, 600);
-            }, 500); 
-            return;
+                msgEl.style.opacity = '0';
+                msgEl.style.transform = 'translateY(-60px) scale(0.85)';
+            }, 800);
         }
 
-        const moveY = -containerRect.height * 0.7; 
-        ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY}px) scale(0.5)`;
+        // --- UI Updates ---
+        function updateStarsUI() {
+            const container = document.getElementById('progress-stars');
+            container.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const star = document.createElement('span');
+                if (i < currentStageIndex) {
+                    star.innerText = '⭐'; 
+                    star.className = 'text-yellow-400 animate-bounce';
+                } else {
+                    star.innerText = '☆'; 
+                    star.className = 'text-slate-600';
+                }
+                container.appendChild(star);
+            }
+        }
 
-        setTimeout(() => {
-            if (direction === 'miss') {
-                playSound('bounce'); 
-                showFeedback(false, 'miss');
-                ball.classList.remove('animating');
-                ball.classList.add('bouncing-back');
-                
-                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 200}px) scale(0.6) rotate(180deg)`;
-                setTimeout(() => {
-                    ball.classList.remove('bouncing-back');
-                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
-                    isAnimating = false;
-                }, 800);
+        // --- Timer Utility ---
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                triggerGameOver();
                 return;
             }
+            timeLeft--;
+            updateTimerUI();
 
-            const isCorrect = (direction === currentCorrectSide);
-            showFeedback(isCorrect, direction);
-
-            const proceedNext = () => {
-                if (correctCount >= TARGET_CORRECT) {
-                    showResult();
-                } else {
-                    loadNewQuestion();
-                }
-            };
-
-            if (isCorrect) {
-                playSound('swish'); 
-                ball.style.transform = `translate(calc(-50% + ${moveX}px), ${moveY + 120}px) scale(0.4)`;
-                
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = currentQuestion.text;
-                const keyword = tempDiv.querySelector('b').innerText; 
-                const correctAnswer = currentQuestion.type === 'gerund' ? currentQuestion.gerund : currentQuestion.inf;
-                const fullSentence = tempDiv.innerText.replace(/_+\s*\([^)]+\)/, correctAnswer);
-
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel(); 
-
-                    const cheers = ["Nice shot!", "Awesome!", "Perfect!", "Great job!"];
-                    const randomCheer = cheers[Math.floor(Math.random() * cheers.length)];
-                    
-                    const u0 = new SpeechSynthesisUtterance(randomCheer); u0.lang = 'en-US'; u0.rate = 1.0; u0.pitch = 1.2; 
-                    const u1 = new SpeechSynthesisUtterance(`${keyword} ${correctAnswer}`); u1.lang = 'en-US'; u1.rate = 0.85; 
-                    const u2 = new SpeechSynthesisUtterance(fullSentence); u2.lang = 'en-US'; u2.rate = 0.85;
-
-                    let speechDone = false;
-
-                    u0.onend = () => { setTimeout(() => { window.speechSynthesis.speak(u1); }, 200); };
-                    u1.onend = () => { setTimeout(() => { window.speechSynthesis.speak(u2); }, 400); };
-                    
-                    u2.onend = () => {
-                        speechDone = true;
-                        playSound('clap'); 
-                        setTimeout(proceedNext, 1200); 
-                    };
-
-                    setTimeout(() => {
-                        if (!speechDone && isAnimating) proceedNext();
-                    }, 8000); 
-
-                    window.speechSynthesis.speak(u0); 
-                } else {
-                    playSound('clap'); 
-                    setTimeout(proceedNext, 1500);
-                }
-            } else {
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                    const oops = new SpeechSynthesisUtterance(Math.random() > 0.5 ? "Oops!" : "Try again!");
-                    oops.lang = 'en-US'; oops.pitch = 0.8; 
-                    window.speechSynthesis.speak(oops);
-                }
-
-                playSound('bounce'); 
-                ball.classList.remove('animating');
-                ball.classList.add('bouncing-back');
-                
-                const bounceX = direction === 'left' ? moveX + 150 : moveX - 150;
-                ball.style.transform = `translate(calc(-50% + ${bounceX}px), ${moveY + 200}px) scale(0.6) rotate(180deg)`;
-
+            // Calculate elapsed time from stage start to trigger 30s micro-shakes
+            const elapsed = initialTimeLimit - timeLeft;
+            if (elapsed > 0 && elapsed % 30 === 0) {
+                const timerBadge = document.getElementById('timer-badge');
+                timerBadge.classList.add('timer-shake-active');
+                playSound('vibrate_alert'); // Sharp custom buzzer vibration pop
                 setTimeout(() => {
-                    ball.classList.remove('bouncing-back');
-                    ball.style.transform = `translateX(-50%) scale(1) rotate(0deg)`;
-                    isAnimating = false;
+                    timerBadge.classList.remove('timer-shake-active');
                 }, 800);
             }
-        }, 600);
-    }
 
-    // --- 觸控滑動處理 ---
-    let startX = 0; let startY = 0;
-
-    function handleStart(e) {
-        if (isAnimating) return;
-        initAudio(); 
-        
-        if (!audioUnlocked && 'speechSynthesis' in window) {
-            const silentUtterance = new SpeechSynthesisUtterance('');
-            silentUtterance.volume = 0; window.speechSynthesis.speak(silentUtterance);
-            audioUnlocked = true;
+            if (timeLeft <= 20) {
+                playSound('hurry_tick'); 
+            } else {
+                playSound('tick'); 
+            }
         }
 
-        if (e.type === 'touchstart') {
-            startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-        } else {
-            startX = e.clientX; startY = e.clientY;
-        }
-    }
+        function updateTimerUI() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-text').innerText = timeString;
 
-    function handleEnd(e) {
-        if (isAnimating) return;
-        
-        let endX = 0; let endY = 0;
-
-        if (e.type === 'touchend') {
-            endX = e.changedTouches[0].clientX; endY = e.changedTouches[0].clientY;
-        } else {
-            endX = e.clientX; endY = e.clientY;
+            const timerContainer = document.getElementById('timer-badge');
+            if (timeLeft <= 20) {
+                timerContainer.className = "bg-red-600/90 px-4 py-1.5 rounded-full text-base font-extrabold flex items-center gap-1.5 animate-bounce shadow-[0_0_20px_rgba(239,68,68,0.7)] border-2 border-white transition-all duration-150";
+            } else {
+                timerContainer.className = "bg-rose-600/90 px-4 py-1.5 rounded-full text-base font-extrabold flex items-center gap-1.5 shadow-lg border border-rose-400 transition-all duration-150";
+            }
         }
 
-        const diffX = endX - startX;
-        const diffY = startY - endY; 
-        const screenCenterX = window.innerWidth / 2;
-        const thresholdY = window.innerHeight * 0.12; 
+        // --- End States ---
+        function triggerVictory() {
+            clearInterval(gameTimerInterval);
+            gameTimerInterval = null;
+            playSound('victory');
 
-        if (diffY > 20) { 
-            const isWeak = diffY < thresholdY; 
-            if (endX < screenCenterX - 30) { shootBall('left', isWeak); } 
-            else if (endX > screenCenterX + 30) { shootBall('right', isWeak); } 
-            else { shootBall('miss', isWeak); }
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('game-status').classList.add('hidden');
+            document.getElementById('screen-victory').classList.remove('hidden');
+
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('victory-time-left').innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
-    }
 
-    ball.addEventListener('touchstart', handleStart, {passive: false});
-    ball.addEventListener('touchend', handleEnd);
-    ball.addEventListener('mousedown', handleStart);
-    
-    window.addEventListener('mouseup', (e) => {
-        if (startX !== 0 && startY !== 0 && !isAnimating) {
-             handleEnd(e); startX = 0; startY = 0;
+        function triggerGameOver() {
+            clearInterval(gameTimerInterval);
+            gameTimerInterval = null;
+            playSound('defeat');
+
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('game-status').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.remove('hidden');
+
+            document.getElementById('completed-stages-fail').innerText = currentStageIndex - 1;
         }
-    });
 
-    ball.addEventListener('touchmove', (e) => { e.preventDefault(); }, {passive: false});
+        function backToMenu() {
+            clearInterval(gameTimerInterval);
+            gameTimerInterval = null;
+            timeLeft = 150;
+            
+            document.getElementById('screen-victory').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('screen-pre-level').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('game-status').classList.add('hidden');
 
-</script>
+            document.getElementById('screen-menu').classList.remove('hidden');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
 </body>
 </html>
